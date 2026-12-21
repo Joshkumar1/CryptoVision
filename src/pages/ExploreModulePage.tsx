@@ -6,7 +6,7 @@ import {
   Sparkles, Activity, Layers, ArrowUpRight, ArrowDownRight, Globe, CheckCircle2, ChevronRight
 } from "lucide-react";
 import { AssetIntelligenceService } from "@/lib/intelligence/AssetIntelligenceService";
-import type { AssetIntelligence } from "@/types/intelligence";
+import { useCoins, useMarketOverview } from "@/hooks/useMarketData";
 import { CurrencyPreferenceService } from "@/lib/currency/CurrencyPreferenceService";
 import { CurrencyService } from "@/lib/currency/CurrencyService";
 import { ExpertiseSelector } from "@/components/shared/ExpertiseSelector";
@@ -48,24 +48,37 @@ function QuickSparkline({ data, isPositive }: { data: number[]; isPositive: bool
 
 export const ExploreModulePage: React.FC = () => {
   const navigate = useNavigate();
-  const { level } = useExpertiseStore();
+  useExpertiseStore();
   const [selectedTab, setSelectedTab] = useState<"TRENDING" | "GAINERS" | "LOSERS" | "MOST_TRADED" | "NEW" | "CATEGORIES">("TRENDING");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [minMarketCap, setMinMarketCap] = useState<number>(0);
   const [selectedPerf, setSelectedPerf] = useState<"ALL" | "GAINERS" | "LOSERS">("ALL");
+  const [visibleCount, setVisibleCount] = useState<number>(24);
 
   const currency = CurrencyPreferenceService.getSelectedCurrency();
-  const assets = AssetIntelligenceService.getAllAssets();
+  const { data: liveCoins, isLoading: coinsLoading } = useCoins(0, 100);
+  const { data: marketData } = useMarketOverview();
+  const overview = marketData?.overview;
 
-  // Filtered asset dataset
+  const assets = useMemo(
+    () => AssetIntelligenceService.mergeLiveCatalog(liveCoins, overview),
+    [liveCoins, overview]
+  );
+
+  // Filtered and sorted asset dataset across all live + curated coins
   const filteredAssets = useMemo(() => {
-    return assets.filter((ast) => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = assets.filter((ast) => {
       const matchesSearch =
-        ast.identity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        ast.identity.symbol.toLowerCase().includes(searchQuery.toLowerCase());
-      
-      const matchesCategory = selectedCategory === "ALL" || ast.identity.category.toLowerCase().includes(selectedCategory.toLowerCase());
+        !q ||
+        ast.identity.name.toLowerCase().includes(q) ||
+        ast.identity.symbol.toLowerCase().includes(q) ||
+        ast.identity.category.toLowerCase().includes(q);
+
+      const matchesCategory =
+        selectedCategory === "ALL" ||
+        ast.identity.category.toLowerCase().includes(selectedCategory.toLowerCase());
       const matchesCap = ast.market.marketCapUsd >= minMarketCap;
 
       let matchesPerf = true;
@@ -74,7 +87,28 @@ export const ExploreModulePage: React.FC = () => {
 
       return matchesSearch && matchesCategory && matchesCap && matchesPerf;
     });
-  }, [assets, searchQuery, selectedCategory, minMarketCap, selectedPerf]);
+
+    if (selectedTab === "GAINERS") {
+      return [...list].sort((a, b) => b.market.priceChange24h - a.market.priceChange24h);
+    }
+    if (selectedTab === "LOSERS") {
+      return [...list].sort((a, b) => a.market.priceChange24h - b.market.priceChange24h);
+    }
+    if (selectedTab === "MOST_TRADED") {
+      return [...list].sort((a, b) => b.market.volume24hUsd - a.market.volume24hUsd);
+    }
+    if (selectedTab === "NEW") {
+      return [...list].sort((a, b) => b.market.priceChange7d - a.market.priceChange7d);
+    }
+    return list;
+  }, [assets, searchQuery, selectedCategory, minMarketCap, selectedPerf, selectedTab]);
+
+  const displayedAssets = useMemo(
+    () => (searchQuery.trim() ? filteredAssets : filteredAssets.slice(0, visibleCount)),
+    [filteredAssets, searchQuery, visibleCount]
+  );
+
+  const remainingCount = Math.max(0, filteredAssets.length - displayedAssets.length);
 
   return (
     <div className="space-y-8 pb-16">
@@ -109,9 +143,12 @@ export const ExploreModulePage: React.FC = () => {
             Total Market Cap
           </span>
           <span className="dg-display tabular text-[15px] font-bold text-white block truncate">
-            {CurrencyService.formatCompactValue(2.85e12, currency)}
+            {CurrencyService.formatCompactValue(overview?.totalMarketCap ?? 2.85e12, currency)}
           </span>
-          <span className="tabular text-[11px] font-semibold text-[#00dc82] block mt-0.5 truncate">+2.48% (24H)</span>
+          <span className={cn("tabular text-[11px] font-semibold block mt-0.5 truncate", (overview?.marketCapChangePercentage24h ?? 2.48) >= 0 ? "text-[#00dc82]" : "text-rose-400")}>
+            {(overview?.marketCapChangePercentage24h ?? 2.48) >= 0 ? "+" : ""}
+            {(overview?.marketCapChangePercentage24h ?? 2.48).toFixed(2)}% (24H)
+          </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#0b0e17] border border-white/10 overflow-hidden">
@@ -119,7 +156,7 @@ export const ExploreModulePage: React.FC = () => {
             24h Market Volume
           </span>
           <span className="dg-display tabular text-[15px] font-bold text-white block truncate">
-            {CurrencyService.formatCompactValue(1.14e11, currency)}
+            {CurrencyService.formatCompactValue(overview?.totalVolume ?? 1.14e11, currency)}
           </span>
           <span className="text-[10px] font-medium text-white/40 block mt-0.5 truncate">Global Spot + Deriv.</span>
         </div>
@@ -128,7 +165,9 @@ export const ExploreModulePage: React.FC = () => {
           <span className="text-[10px] font-semibold text-white/40 uppercase tracking-wider block mb-1 truncate">
             BTC Dominance
           </span>
-          <span className="dg-display tabular text-[15px] font-bold text-amber-400">57.4%</span>
+          <span className="dg-display tabular text-[15px] font-bold text-amber-400">
+            {(overview?.btcDominance ?? 57.4).toFixed(1)}%
+          </span>
           <span className="text-[10px] font-medium text-white/40 block mt-0.5 truncate">Sovereign Layer 1</span>
         </div>
 
@@ -136,23 +175,31 @@ export const ExploreModulePage: React.FC = () => {
           <span className="text-[10px] font-semibold text-white/40 uppercase tracking-wider block mb-1 truncate">
             ETH Dominance
           </span>
-          <span className="dg-display tabular text-[15px] font-bold text-cyan-400">15.2%</span>
+          <span className="dg-display tabular text-[15px] font-bold text-cyan-400">
+            {(overview?.ethDominance ?? 15.2).toFixed(1)}%
+          </span>
           <span className="text-[10px] font-medium text-white/40 block mt-0.5 truncate">Smart Contract</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#0b0e17] border border-white/10 overflow-hidden">
           <span className="text-[10px] font-semibold text-white/40 uppercase tracking-wider block mb-1 truncate">
-            Fear & Greed
+            Available Now
           </span>
-          <span className="dg-display tabular text-[15px] font-bold text-[#00dc82]">74 — Greed</span>
-          <span className="text-[10px] font-medium text-[#00dc82]/80 block mt-0.5 truncate">Bullish Sentiment</span>
+          <span className="dg-display tabular text-[15px] font-bold text-[#00dc82]">
+            {assets.length} Coins
+          </span>
+          <span className="text-[10px] font-medium text-[#00dc82]/80 block mt-0.5 truncate">
+            {liveCoins?.length ? "Live Feed Active" : "Curated Offline"}
+          </span>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#0b0e17] border border-white/10 overflow-hidden">
           <span className="text-[10px] font-semibold text-white/40 uppercase tracking-wider block mb-1 truncate">
-            Tracked Assets
+            Tracked Globally
           </span>
-          <span className="dg-display tabular text-[15px] font-bold text-white">12,480</span>
+          <span className="dg-display tabular text-[15px] font-bold text-white">
+            {(overview?.activeCryptocurrencies ?? 12480).toLocaleString()}
+          </span>
           <span className="text-[10px] font-medium text-white/40 block mt-0.5 truncate">Verified Exchanges</span>
         </div>
 
@@ -160,10 +207,12 @@ export const ExploreModulePage: React.FC = () => {
           <span className="text-[10px] font-semibold text-white/40 uppercase tracking-wider block mb-1 truncate">
             Market Regime
           </span>
-          <span className="text-xs font-bold text-[#00dc82] uppercase flex items-center gap-1">
-            <TrendingUp className="h-3.5 w-3.5 shrink-0" /> Bull Expansion
+          <span className={cn("text-xs font-bold uppercase flex items-center gap-1", marketData?.regime?.state === "BEARISH" ? "text-rose-400" : marketData?.regime?.state === "NEUTRAL" ? "text-amber-400" : "text-[#00dc82]")}>
+            <TrendingUp className="h-3.5 w-3.5 shrink-0" /> {(marketData?.regime?.state ?? "BULL EXPANSION").replace("_", " ")}
           </span>
-          <span className="text-[10px] font-medium text-white/40 block mt-0.5 truncate">High Participation</span>
+          <span className="text-[10px] font-medium text-white/40 block mt-0.5 truncate">
+            {marketData?.regime ? `${Math.round(marketData.regime.confidence * 100)}% Confidence` : "High Participation"}
+          </span>
         </div>
       </div>
 
@@ -246,6 +295,24 @@ export const ExploreModulePage: React.FC = () => {
             <option value={0} className="bg-[#0b0e17]">All Market Caps</option>
             <option value={100000000000} className="bg-[#0b0e17]">Large Cap (&gt;$100B)</option>
             <option value={10000000000} className="bg-[#0b0e17]">Mid Cap (&gt;$10B)</option>
+            <option value={1000000000} className="bg-[#0b0e17]">Over $1B</option>
+          </select>
+
+          {/* Sector Filter */}
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="dg-input px-3.5 py-1.5 rounded-full text-[11px] font-medium focus:outline-none cursor-pointer"
+          >
+            <option value="ALL" className="bg-[#0b0e17]">All Sectors</option>
+            <option value="Layer 1" className="bg-[#0b0e17]">Layer 1</option>
+            <option value="Layer 2" className="bg-[#0b0e17]">Layer 2</option>
+            <option value="DeFi" className="bg-[#0b0e17]">DeFi</option>
+            <option value="AI" className="bg-[#0b0e17]">AI</option>
+            <option value="DePIN" className="bg-[#0b0e17]">DePIN</option>
+            <option value="Oracle" className="bg-[#0b0e17]">Oracle</option>
+            <option value="Payments" className="bg-[#0b0e17]">Payments</option>
+            <option value="Meme" className="bg-[#0b0e17]">Meme</option>
           </select>
         </div>
       </div>
@@ -256,13 +323,18 @@ export const ExploreModulePage: React.FC = () => {
           <h2 className="dg-display text-xs font-bold uppercase tracking-wider text-white/70 flex items-center gap-2">
             <span>Market Assets Overview</span>
             <span className="tabular px-2.5 py-0.5 rounded-full bg-white/10 text-[10px] font-semibold text-white/70">
-              {filteredAssets.length} Assets
+              {displayedAssets.length} of {filteredAssets.length} Assets
             </span>
+            {coinsLoading && (
+              <span className="text-[10px] font-medium normal-case text-text-muted">
+                Syncing live market feed…
+              </span>
+            )}
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredAssets.map((asset) => {
+          {displayedAssets.map((asset) => {
             const isPos = asset.market.priceChange24h >= 0;
             const priceFormatted = CurrencyService.formatValue(asset.market.priceUsd, currency);
             const mcapFormatted = CurrencyService.formatCompactValue(asset.market.marketCapUsd, currency);
@@ -276,11 +348,17 @@ export const ExploreModulePage: React.FC = () => {
                 {/* Header: Logo, Name, Symbol */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <img
-                      src={asset.identity.logo}
-                      alt={asset.identity.name}
-                      className="h-10 w-10 rounded-full border border-white/10 p-0.5 bg-white/5 shrink-0 shadow-xs"
-                    />
+                    {asset.identity.logo ? (
+                      <img
+                        src={asset.identity.logo}
+                        alt={asset.identity.name}
+                        className="h-10 w-10 rounded-full border border-white/10 p-0.5 bg-white/5 shrink-0 shadow-xs object-cover"
+                      />
+                    ) : (
+                      <div className="h-10 w-10 rounded-full border border-border bg-surface-2 flex items-center justify-center text-xs font-bold text-text-primary shrink-0">
+                        {asset.identity.symbol.slice(0, 2)}
+                      </div>
+                    )}
                     <div className="min-w-0 flex-1">
                       <h3 className="dg-display text-[15px] font-bold text-white group-hover:text-accent transition-colors flex items-baseline gap-1.5 min-w-0">
                         <span className="truncate">{asset.identity.name}</span>
@@ -354,6 +432,18 @@ export const ExploreModulePage: React.FC = () => {
             );
           })}
         </div>
+
+        {remainingCount > 0 && (
+          <div className="flex justify-center pt-6">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((c) => c + 24)}
+              className="dg-pill px-6 py-2.5 rounded-full text-xs font-semibold cursor-pointer"
+            >
+              Load more coins ({remainingCount} remaining)
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,11 +1,13 @@
-import React, { useState } from "react";
+import { useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
-  Flame, ShieldCheck, AlertTriangle, Sparkles, Building2, Code, Layers,
-  Globe, FileText, CheckCircle2, ArrowRight, Activity, Users, Lock, ChevronRight, Zap
+  Flame, ShieldCheck, AlertTriangle, Sparkles, Building2, Code,
+  Globe, FileText, CheckCircle2, Lock, Zap
 } from "lucide-react";
 import { AssetIntelligenceService } from "@/lib/intelligence/AssetIntelligenceService";
+import { useCoins, useCoinDetail, useMarketOverview } from "@/hooks/useMarketData";
+import { CurrencyPreferenceService } from "@/lib/currency/CurrencyPreferenceService";
+import { AssetPicker } from "@/components/shared/AssetPicker";
 import { AiIntelligenceLayer } from "@/components/shared/AiIntelligenceLayer";
 import { ExpertiseSelector } from "@/components/shared/ExpertiseSelector";
 import { useExpertiseStore } from "@/stores/expertiseStore";
@@ -14,10 +16,22 @@ import { cn } from "@/lib/utils";
 export const ResearchModulePage: React.FC = () => {
   const { assetId = "bitcoin" } = useParams<{ assetId: string }>();
   const navigate = useNavigate();
-  const { level } = useExpertiseStore();
+  useExpertiseStore();
 
-  const asset = AssetIntelligenceService.getAssetIntelligence(assetId);
-  const allAssets = AssetIntelligenceService.getAllAssets();
+  const currency = CurrencyPreferenceService.getSelectedCurrency();
+  const { data: liveCoins } = useCoins(0, 100);
+  const { data: marketData } = useMarketOverview();
+  const { data: coinDetail, isLoading: detailLoading } = useCoinDetail(assetId);
+
+  const allAssets = useMemo(
+    () => AssetIntelligenceService.mergeLiveCatalog(liveCoins, marketData?.overview),
+    [liveCoins, marketData?.overview]
+  );
+
+  const { asset, isLive, isCurated } = useMemo(
+    () => AssetIntelligenceService.resolveAsset(assetId, liveCoins, coinDetail, marketData?.overview),
+    [assetId, liveCoins, coinDetail, marketData?.overview]
+  );
 
   const getRiskBadge = (lvl: "LOW" | "MODERATE" | "HIGH") => {
     switch (lvl) {
@@ -57,28 +71,35 @@ export const ResearchModulePage: React.FC = () => {
       </div>
 
       {/* ── ASSET SELECTOR BAR ── */}
-      <div className="p-4 rounded-2xl bg-[#0a0d16] border border-white/10 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <img src={asset.identity.logo} alt={asset.identity.name} className="h-8 w-8 rounded-full" />
-          <span className="dg-display text-base font-bold text-white">{asset.identity.name} <span className="font-mono text-xs font-medium text-white/50">({asset.identity.symbol})</span></span>
+      <div className="dg-card p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          {asset.identity.logo ? (
+            <img src={asset.identity.logo} alt={asset.identity.name} className="h-8 w-8 rounded-full shrink-0 object-cover" />
+          ) : (
+            <div className="h-8 w-8 rounded-full bg-surface-2 flex items-center justify-center text-xs font-bold text-text-primary shrink-0">
+              {asset.identity.symbol.slice(0, 2)}
+            </div>
+          )}
+          <span className="dg-display text-base font-bold text-white truncate">
+            {asset.identity.name} <span className="font-mono text-xs font-medium text-white/50">({asset.identity.symbol})</span>
+          </span>
           <span className="text-[11px] font-semibold text-amber-400 bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/20 whitespace-nowrap">
             {asset.identity.category}
+          </span>
+          <span className={cn("hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full", isLive ? "dg-badge-pos" : "dg-pill")}>
+            {detailLoading ? "Syncing…" : isLive ? "Live Data" : isCurated ? "Curated Profile" : "Basic Profile"}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-white/50">Switch Asset:</span>
-          <select
-            value={asset.identity.id}
-            onChange={(e) => navigate(`/research/${e.target.value}`)}
-            className="dg-input px-3 py-1.5 rounded-full text-xs font-medium focus:outline-none cursor-pointer"
-          >
-            {allAssets.map((ast) => (
-              <option key={ast.identity.id} value={ast.identity.id} className="bg-[#0a0d16]">
-                {ast.identity.name} ({ast.identity.symbol})
-              </option>
-            ))}
-          </select>
+          <span className="text-xs font-medium text-white/50 hidden sm:inline">Switch Asset ({allAssets.length}):</span>
+          <AssetPicker
+            assets={allAssets}
+            selectedId={asset.identity.id}
+            onSelect={(id) => navigate(`/research/${id}`)}
+            currency={currency}
+            label="Research Asset"
+          />
         </div>
 
         {/* Quick Cross-Module Action Pills */}

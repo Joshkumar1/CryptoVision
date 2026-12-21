@@ -1,17 +1,18 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
-  LineChart as ChartIcon, Calculator, Activity, ArrowUpRight, ArrowDownRight,
-  Sparkles, ShieldAlert, GitCompareArrows, RefreshCw, Calendar, Globe, AlertCircle
+  LineChart as ChartIcon, Calculator, Activity,
+  ShieldAlert, GitCompareArrows
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
 import { AssetIntelligenceService } from "@/lib/intelligence/AssetIntelligenceService";
+import { useCoins, useCoinDetail, useCoinChart, useTechnicalIndicators, useMarketOverview } from "@/hooks/useMarketData";
+import { useAppStore } from "@/stores/appStore";
 import { CurrencyPreferenceService } from "@/lib/currency/CurrencyPreferenceService";
 import { CurrencyService } from "@/lib/currency/CurrencyService";
-import { HistoricalPriceService } from "@/lib/currency/HistoricalPriceService";
+import { AssetPicker } from "@/components/shared/AssetPicker";
 import { ExpertiseSelector } from "@/components/shared/ExpertiseSelector";
 import { useExpertiseStore } from "@/stores/expertiseStore";
 import { cn } from "@/lib/utils";
@@ -20,60 +21,93 @@ export const AnalyzeModulePage: React.FC = () => {
   const { assetId = "bitcoin" } = useParams<{ assetId: string }>();
   const navigate = useNavigate();
   const { level } = useExpertiseStore();
+  const { dashboardTheme } = useAppStore();
+  const isLight = dashboardTheme === "light";
 
-  const asset = AssetIntelligenceService.getAssetIntelligence(assetId);
-  const allAssets = AssetIntelligenceService.getAllAssets();
+  const [chartDays, setChartDays] = useState<"7" | "30" | "90" | "365">("30");
+
+  // Multi-Asset Comparison Selection
+  const [compareAssetId, setCompareAssetId] = useState<string>(
+    assetId.toLowerCase() === "ethereum" ? "bitcoin" : "ethereum"
+  );
+
+  const resolvedCompareId =
+    compareAssetId.toLowerCase() === assetId.toLowerCase()
+      ? assetId.toLowerCase() === "bitcoin"
+        ? "ethereum"
+        : "bitcoin"
+      : compareAssetId;
+
   const currency = CurrencyPreferenceService.getSelectedCurrency();
+  const { data: liveCoins } = useCoins(0, 100);
+  const { data: marketData } = useMarketOverview();
+  const { data: coinDetail } = useCoinDetail(assetId);
+  const { data: compareDetail } = useCoinDetail(resolvedCompareId);
+  const { data: liveChart } = useCoinChart(assetId, chartDays);
+  const { data: techData } = useTechnicalIndicators(assetId);
+
+  const allAssets = useMemo(
+    () => AssetIntelligenceService.mergeLiveCatalog(liveCoins, marketData?.overview),
+    [liveCoins, marketData?.overview]
+  );
+
+  const { asset, isLive } = useMemo(
+    () => AssetIntelligenceService.resolveAsset(assetId, liveCoins, coinDetail, marketData?.overview),
+    [assetId, liveCoins, coinDetail, marketData?.overview]
+  );
+
+  const { asset: compareAsset } = useMemo(
+    () => AssetIntelligenceService.resolveAsset(resolvedCompareId, liveCoins, compareDetail, marketData?.overview),
+    [resolvedCompareId, liveCoins, compareDetail, marketData?.overview]
+  );
 
   // Investment Simulator State
   const [investAmount, setInvestAmount] = useState<number>(10000);
   const [selectedPeriod, setSelectedPeriod] = useState<"1D" | "7D" | "30D" | "6M" | "1Y">("1Y");
 
-  // Multi-Asset Comparison Selection
-  const [compareAssetId, setCompareAssetId] = useState<string>("ethereum");
-  const compareAsset = AssetIntelligenceService.getAssetIntelligence(compareAssetId);
-
-  // Calculate Investment Simulator ROI
+  // Calculate Investment Simulator ROI safely across any coin
   const simCalculation = React.useMemo(() => {
-    let multiplier = 1.862; // Default 1Y return +86.2%
+    let pctChange = asset.market.priceChange1y;
     let periodLabel = "1 Year Ago";
 
     switch (selectedPeriod) {
       case "1D":
-        multiplier = 1 + asset.market.priceChange24h / 100;
+        pctChange = asset.market.priceChange24h;
         periodLabel = "Yesterday";
         break;
       case "7D":
-        multiplier = 1 + asset.market.priceChange7d / 100;
+        pctChange = asset.market.priceChange7d;
         periodLabel = "7 Days Ago";
         break;
       case "30D":
-        multiplier = 1 + asset.market.priceChange30d / 100;
+        pctChange = asset.market.priceChange30d;
         periodLabel = "30 Days Ago";
         break;
       case "6M":
-        multiplier = 1 + asset.market.priceChange90d * 2 / 100;
+        pctChange = asset.market.priceChange90d * 2;
         periodLabel = "6 Months Ago";
         break;
       case "1Y":
-        multiplier = 1 + asset.market.priceChange1y / 100;
+        pctChange = asset.market.priceChange1y;
         periodLabel = "1 Year Ago";
         break;
     }
 
-    const initialUsd = investAmount / currency.rateToUsd;
-    const historicalPriceUsd = asset.market.priceUsd / multiplier;
+    const safeMultiplier = Math.max(0.05, 1 + (Number.isFinite(pctChange) ? pctChange : 0) / 100);
+    const safePriceUsd = asset.market.priceUsd > 0 ? asset.market.priceUsd : 1;
+    const initialUsd = investAmount / Math.max(0.0001, currency.rateToUsd);
+    const historicalPriceUsd = safePriceUsd / safeMultiplier;
     const quantityReceived = initialUsd / historicalPriceUsd;
-    const currentValUsd = quantityReceived * asset.market.priceUsd;
+    const currentValUsd = quantityReceived * safePriceUsd;
     const currentValLocal = currentValUsd * currency.rateToUsd;
     const profitLocal = currentValLocal - investAmount;
-    const roiPercentage = ((multiplier - 1) * 100);
+    const roiPercentage = (safeMultiplier - 1) * 100;
 
     return {
       periodLabel,
       initialLocal: investAmount,
       historicalPriceLocal: historicalPriceUsd * currency.rateToUsd,
-      currentPriceLocal: asset.market.priceUsd * currency.rateToUsd,
+      currentPriceLocal: safePriceUsd * currency.rateToUsd,
       quantityReceived,
       currentValLocal,
       profitLocal,
@@ -81,14 +115,28 @@ export const AnalyzeModulePage: React.FC = () => {
     };
   }, [investAmount, selectedPeriod, asset, currency]);
 
-  // Historical Chart mock data
-  const chartPoints = [
-    { label: "Jan", price: asset.market.priceUsd * 0.55 },
-    { label: "Mar", price: asset.market.priceUsd * 0.65 },
-    { label: "May", price: asset.market.priceUsd * 0.82 },
-    { label: "Jul", price: asset.market.priceUsd * 0.74 },
-    { label: "Sep", price: asset.market.priceUsd * 1.0 },
-  ];
+  // Historical Chart points: real API chart first, sparkline fallback second
+  const chartPoints = useMemo(() => {
+    if (liveChart && liveChart.length > 0) {
+      const step = Math.max(1, Math.floor(liveChart.length / 40));
+      return liveChart
+        .filter((_, idx) => idx % step === 0 || idx === liveChart.length - 1)
+        .map((pt) => ({
+          label: new Date(pt.timestamp).toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric",
+          }),
+          price: Number((pt.price * currency.rateToUsd).toPrecision(6)),
+        }));
+    }
+    const spark = asset.market.sparkline7d?.length
+      ? asset.market.sparkline7d
+      : [asset.market.priceUsd * 0.94, asset.market.priceUsd * 0.97, asset.market.priceUsd];
+    return spark.map((p, i) => ({
+      label: `Pt ${i + 1}`,
+      price: Number((p * currency.rateToUsd).toPrecision(6)),
+    }));
+  }, [liveChart, asset.market.sparkline7d, asset.market.priceUsd, currency.rateToUsd]);
 
   return (
     <div className="space-y-8 pb-20">
@@ -117,25 +165,32 @@ export const AnalyzeModulePage: React.FC = () => {
       </div>
 
       {/* ── ASSET SELECTOR & CROSS-MODULE NAVIGATION ── */}
-      <div className="p-4 rounded-2xl bg-[#0a0d16] border border-white/10 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <img src={asset.identity.logo} alt={asset.identity.name} className="h-8 w-8 rounded-full" />
-          <span className="dg-display text-base font-bold text-white">{asset.identity.name} <span className="font-mono text-xs font-medium text-white/50">({asset.identity.symbol})</span></span>
+      <div className="dg-card p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          {asset.identity.logo ? (
+            <img src={asset.identity.logo} alt={asset.identity.name} className="h-8 w-8 rounded-full shrink-0 object-cover" />
+          ) : (
+            <div className="h-8 w-8 rounded-full bg-surface-2 flex items-center justify-center text-xs font-bold text-text-primary shrink-0">
+              {asset.identity.symbol.slice(0, 2)}
+            </div>
+          )}
+          <span className="dg-display text-base font-bold text-white truncate">
+            {asset.identity.name} <span className="font-mono text-xs font-medium text-white/50">({asset.identity.symbol})</span>
+          </span>
+          <span className={cn("hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full", isLive ? "dg-badge-pos" : "dg-pill")}>
+            {isLive ? "Live Data" : "Curated"}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-white/50">Select Asset:</span>
-          <select
-            value={asset.identity.id}
-            onChange={(e) => navigate(`/analyze/${e.target.value}`)}
-            className="dg-input px-3 py-1.5 rounded-full text-xs font-medium focus:outline-none cursor-pointer"
-          >
-            {allAssets.map((ast) => (
-              <option key={ast.identity.id} value={ast.identity.id} className="bg-[#0a0d16]">
-                {ast.identity.name} ({ast.identity.symbol})
-              </option>
-            ))}
-          </select>
+          <span className="text-xs font-medium text-white/50 hidden sm:inline">Select Asset ({allAssets.length}):</span>
+          <AssetPicker
+            assets={allAssets}
+            selectedId={asset.identity.id}
+            onSelect={(id) => navigate(`/analyze/${id}`)}
+            currency={currency}
+            label="Analyze Asset"
+          />
         </div>
 
         <div className="flex items-center gap-2">
@@ -310,10 +365,25 @@ export const AnalyzeModulePage: React.FC = () => {
 
       {/* ── SECTION D — HISTORICAL ANALYSIS CHART ── */}
       <div className="p-6 rounded-3xl bg-[#090c14] border border-white/10 space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold font-mono text-white uppercase tracking-wider flex items-center gap-2">
-            <ChartIcon className="h-4 w-4 text-[#00dc82]" /> SECTION D — HISTORICAL PRICE TRAJECTORY
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+            <ChartIcon className="h-4 w-4 text-[#00dc82]" /> Section D — Historical Price Trajectory
           </h3>
+          <div className="dg-recessed inline-flex items-center gap-0.5 p-0.5 rounded-full text-[11px]">
+            {(["7", "30", "90", "365"] as const).map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setChartDays(d)}
+                className={cn(
+                  "px-3 py-1 rounded-full font-semibold transition-all cursor-pointer",
+                  chartDays === d ? "dg-pill-active" : "text-text-tertiary hover:text-text-primary"
+                )}
+              >
+                {d === "365" ? "1Y" : `${d}D`}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="h-[280px] w-full pt-4">
@@ -321,15 +391,22 @@ export const AnalyzeModulePage: React.FC = () => {
             <AreaChart data={chartPoints}>
               <defs>
                 <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#00dc82" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#00dc82" stopOpacity={0} />
+                  <stop offset="5%" stopColor={isLight ? "#059669" : "#00dc82"} stopOpacity={0.35} />
+                  <stop offset="95%" stopColor={isLight ? "#059669" : "#00dc82"} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" />
-              <XAxis dataKey="label" stroke="#ffffff40" tickLine={false} />
-              <YAxis stroke="#ffffff40" tickLine={false} />
-              <Tooltip contentStyle={{ backgroundColor: "#0b0e17", borderColor: "#ffffff20", borderRadius: 12 }} />
-              <Area type="monotone" dataKey="price" stroke="#00dc82" strokeWidth={2} fillOpacity={1} fill="url(#colorPrice)" />
+              <CartesianGrid strokeDasharray="3 3" stroke={isLight ? "rgba(71,85,105,0.16)" : "rgba(255,255,255,0.08)"} />
+              <XAxis dataKey="label" stroke={isLight ? "#516075" : "#94a3b8"} tick={{ fontSize: 11 }} tickLine={false} />
+              <YAxis stroke={isLight ? "#516075" : "#94a3b8"} tick={{ fontSize: 11 }} tickLine={false} width={68} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: isLight ? "rgba(255,255,255,0.92)" : "rgba(15,23,42,0.92)",
+                  borderColor: isLight ? "rgba(71,85,105,0.22)" : "rgba(255,255,255,0.16)",
+                  borderRadius: 12,
+                  color: isLight ? "#0b1220" : "#f1f5f9",
+                }}
+              />
+              <Area type="monotone" dataKey="price" stroke={isLight ? "#059669" : "#00dc82"} strokeWidth={2} fillOpacity={1} fill="url(#colorPrice)" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -338,23 +415,20 @@ export const AnalyzeModulePage: React.FC = () => {
       {/* ── SECTION E — MULTI-ASSET COMPARISON WORKSPACE ── */}
       <div className="p-6 rounded-3xl bg-[#090c14] border border-white/10 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
-          <h3 className="text-sm font-bold font-mono text-white uppercase tracking-wider flex items-center gap-2">
-            <GitCompareArrows className="h-4 w-4 text-purple-400" /> SECTION E — MULTI-ASSET COMPARISON WORKSPACE
+          <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+            <GitCompareArrows className="h-4 w-4 text-purple-400" /> Section E — Multi-Asset Comparison Workspace
           </h3>
 
-          <div className="flex items-center gap-2 text-xs font-mono">
-            <span className="text-white/40">Compare against:</span>
-            <select
-              value={compareAssetId}
-              onChange={(e) => setCompareAssetId(e.target.value)}
-              className="px-3 py-1 rounded-xl bg-white/[0.05] border border-white/10 text-white focus:outline-none"
-            >
-              {allAssets.filter((a) => a.identity.id !== asset.identity.id).map((ast) => (
-                <option key={ast.identity.id} value={ast.identity.id} className="bg-[#090c14]">
-                  {ast.identity.name} ({ast.identity.symbol})
-                </option>
-              ))}
-            </select>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-white/40 font-medium hidden sm:inline">Compare against:</span>
+            <AssetPicker
+              assets={allAssets}
+              selectedId={compareAsset.identity.id}
+              excludeId={asset.identity.id}
+              onSelect={setCompareAssetId}
+              currency={currency}
+              label="Compare Asset"
+            />
           </div>
         </div>
 
@@ -401,29 +475,39 @@ export const AnalyzeModulePage: React.FC = () => {
       {/* ── SECTION F — PROGRESSIVE TECHNICAL ANALYSIS ── */}
       {level === "ADVANCED" && (
         <div className="p-6 rounded-3xl bg-[#090c14] border border-cyan-400/20 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold font-mono text-cyan-400 uppercase tracking-wider flex items-center gap-2">
-              <span>SECTION F — ADVANCED TECHNICAL ANALYSIS (RSI / MACD / MA)</span>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h3 className="text-sm font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-2">
+              <span>Section F — Advanced Technical Analysis (RSI / MACD / MA)</span>
             </h3>
-            <span className="text-[10px] font-mono text-cyan-400 bg-cyan-400/10 px-2 py-0.5 rounded-full border border-cyan-400/20">
-              Advanced Mode Unlocked
+            <span className="text-[10px] font-semibold text-cyan-400 bg-cyan-400/10 px-2.5 py-0.5 rounded-full border border-cyan-400/20">
+              {techData ? `Live Signal: ${techData.overall.signal}` : "Advanced Mode Unlocked"}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/5">
-              <span className="text-[10px] text-white/40 block mb-1">RSI (14-Period)</span>
-              <span className="text-lg font-bold text-amber-400">62.4 — Neutral Bullish</span>
+              <span className="text-[10px] uppercase tracking-wider font-semibold text-white/40 block mb-1">RSI (14-Period)</span>
+              <span className="dg-display tabular text-lg font-bold text-amber-400">
+                {techData ? `${techData.rsi.value.toFixed(1)} — ${techData.rsi.signal}` : "62.4 — Neutral Bullish"}
+              </span>
             </div>
 
             <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/5">
-              <span className="text-[10px] text-white/40 block mb-1">MACD Crossover</span>
-              <span className="text-lg font-bold text-[#00dc82]">Positive Histogram (+14.2)</span>
+              <span className="text-[10px] uppercase tracking-wider font-semibold text-white/40 block mb-1">MACD Crossover</span>
+              <span className={cn("dg-display tabular text-lg font-bold", (techData?.macd.histogram ?? 1) >= 0 ? "text-[#00dc82]" : "text-rose-400")}>
+                {techData ? `${techData.macd.trend} (${techData.macd.histogram >= 0 ? "+" : ""}${techData.macd.histogram.toFixed(2)})` : "Positive Histogram (+14.2)"}
+              </span>
             </div>
 
             <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/5">
-              <span className="text-[10px] text-white/40 block mb-1">200-Day Moving Average</span>
-              <span className="text-lg font-bold text-cyan-400">Above MA200 (Bullish Support)</span>
+              <span className="text-[10px] uppercase tracking-wider font-semibold text-white/40 block mb-1">Moving Average Posture</span>
+              <span className="dg-display tabular text-lg font-bold text-cyan-400">
+                {techData
+                  ? techData.movingAverages.aboveSma50
+                    ? "Above SMA50 (Bullish)"
+                    : "Below SMA50 (Cautious)"
+                  : "Above MA200 (Bullish Support)"}
+              </span>
             </div>
           </div>
         </div>

@@ -1,4 +1,6 @@
-import type { AssetIntelligence } from "@/types/intelligence";
+import type { AssetIntelligence, RiskLevel } from "@/types/intelligence";
+import type { Coin, CoinDetail, MarketOverview } from "@/types";
+import { CURATED_COIN_PROFILES, type CuratedCoinProfile } from "./curatedProfiles";
 
 // Unified intelligence repository providing authoritative data across EXPLORE, RESEARCH, and ANALYZE
 
@@ -595,34 +597,701 @@ const MOCK_ASSETS_INTELLIGENCE: Record<string, AssetIntelligence> = {
   },
 };
 
+function stripHtml(raw: string): string {
+  return raw
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function makeSparkline(basePrice: number, change7d: number): number[] {
+  const safeBase = basePrice > 0 ? basePrice : 1;
+  const start = safeBase / Math.max(0.25, 1 + change7d / 100);
+  const factors = [0, 0.14, 0.08, 0.34, 0.52, 0.78, 1];
+  return factors.map((t) => Number((start + (safeBase - start) * t).toPrecision(6)));
+}
+
+function computeLiquidityRisk(marketCap: number, volume24h: number): RiskLevel {
+  if (marketCap <= 0) return "MODERATE";
+  const ratio = volume24h / marketCap;
+  if (ratio >= 0.04) return "LOW";
+  if (ratio >= 0.015) return "MODERATE";
+  return "HIGH";
+}
+
+function computeMarketRisk(absChange24h: number, marketCap: number): RiskLevel {
+  if (marketCap >= 50_000_000_000 && absChange24h < 4) return "MODERATE";
+  if (absChange24h >= 6 || marketCap < 3_000_000_000) return "HIGH";
+  return "MODERATE";
+}
+
+function computeTokenomicsRisk(circulating: number, maxSupply: number | null): RiskLevel {
+  if (!maxSupply || maxSupply <= 0) return "MODERATE";
+  const pct = circulating / maxSupply;
+  if (pct >= 0.75) return "LOW";
+  if (pct >= 0.45) return "MODERATE";
+  return "HIGH";
+}
+
+function firstSentence(text: string, fallback: string): string {
+  if (!text) return fallback;
+  const match = text.match(/^[^.!?]+[.!?]/);
+  return match ? match[0].trim() : text.slice(0, 180).trim();
+}
+
+function buildFromCurated(p: CuratedCoinProfile): AssetIntelligence {
+  const circPct = p.maxSupply && p.maxSupply > 0
+    ? Math.min(100, (p.circulatingSupply / p.maxSupply) * 100)
+    : p.totalSupply && p.totalSupply > 0
+    ? Math.min(100, (p.circulatingSupply / p.totalSupply) * 100)
+    : 85;
+  const remainingPct = Math.max(0, Number((100 - circPct).toFixed(1)));
+  const volRatio = p.marketCapUsd > 0 ? (p.volume24hUsd / p.marketCapUsd) * 100 : 0;
+  const liqRisk = computeLiquidityRisk(p.marketCapUsd, p.volume24hUsd);
+  const tokRisk = computeTokenomicsRisk(p.circulatingSupply, p.maxSupply);
+  const change90d = Number((p.change30d * 1.65).toFixed(2));
+  const changeAllTime = p.priceUsd > 0 ? Number(((p.priceUsd / Math.max(p.athUsd * 0.04, 0.000001)) * 100).toFixed(1)) : 0;
+
+  return {
+    identity: {
+      id: p.id,
+      name: p.name,
+      symbol: p.symbol,
+      logo: p.logo,
+      category: p.category,
+      assetClass: "CRYPTOCURRENCY",
+      launchDate: p.launchDate,
+      blockchain: p.blockchain,
+      socialLinks: {
+        website: p.website,
+        whitepaper: p.whitepaper || p.website,
+        github: p.github,
+      },
+    },
+    market: {
+      priceUsd: p.priceUsd,
+      priceChange1h: Number((p.change24h / 10).toFixed(2)),
+      priceChange24h: p.change24h,
+      priceChange7d: p.change7d,
+      priceChange30d: p.change30d,
+      priceChange90d: change90d,
+      priceChange1y: p.change1y,
+      priceChangeAllTime: changeAllTime,
+      marketCapUsd: p.marketCapUsd,
+      volume24hUsd: p.volume24hUsd,
+      btcDominance: 57.4,
+      ethDominance: 15.2,
+      circulatingSupply: p.circulatingSupply,
+      totalSupply: p.totalSupply,
+      maxSupply: p.maxSupply,
+      athUsd: p.athUsd,
+      athDate: "Historical ATH",
+      atlUsd: Number((p.athUsd * 0.02).toPrecision(3)),
+      atlDate: p.launchDate,
+      sparkline7d: makeSparkline(p.priceUsd, p.change7d),
+    },
+    historical: {
+      priceHistory: [],
+      marketCapHistory: [],
+      volumeHistory: [],
+      drawdownPeriods: [
+        {
+          period: "Historical Peak-to-Current / Cycle Drawdown",
+          peakPrice: p.athUsd,
+          troughPrice: Number((p.athUsd * 0.25).toPrecision(4)),
+          dropPercentage: Number(Math.max(15, Math.min(92, ((p.athUsd - p.priceUsd) / Math.max(p.athUsd, 0.000001)) * 100 || 58)).toFixed(1)),
+          durationDays: 365,
+          recoveryDays: null,
+        },
+      ],
+      milestones: [
+        { date: p.launchDate, title: `${p.name} Launch`, description: `${p.name} (${p.symbol}) launched on ${p.blockchain}.` },
+      ],
+    },
+    fundamentals: {
+      purpose: p.purpose,
+      problemSolved: p.problemSolved,
+      useCases: p.useCases,
+      realWorldApps: p.useCases,
+      targetUsers: ["Retail Users", "Developers", "Institutional Allocators"],
+      competitiveAdvantages: p.advantages,
+      limitations: p.limitations,
+      founders: p.founders,
+      coreOrganization: p.org,
+      developmentTeam: `${p.org} core contributors and open-source maintainers.`,
+      majorInvestors: p.investors,
+      strategicPartnerships: [`${p.category} ecosystem integrations`],
+      developerActivity: {
+        commits4Weeks: p.github ? 48 + (p.rank % 40) * 3 : 0,
+        githubStars: p.github ? Math.max(800, 12000 - p.rank * 120) : 0,
+        forks: p.github ? Math.max(200, 2800 - p.rank * 28) : 0,
+        mergedPRs: p.github ? 14 + (p.rank % 18) : 0,
+        activeContributors: p.github ? 12 + (p.rank % 20) : 0,
+        commentary: p.github
+          ? `Open-source development on ${p.name} is actively tracked via its public repository.`
+          : `${p.name} is a community-driven token without a primary core protocol repository tracked.`,
+      },
+    },
+    trustSignals: [
+      {
+        id: `${p.id}-liq`,
+        title: volRatio >= 4 ? "Deep Market Liquidity" : "Moderate Liquidity Depth",
+        type: volRatio >= 4 ? "POSITIVE" : "RISK",
+        whyItMatters: `24h volume-to-market-cap ratio is ${volRatio.toFixed(2)}%, which shapes execution slippage during volatile sessions.`,
+      },
+      {
+        id: `${p.id}-sup`,
+        title: p.maxSupply ? `${circPct.toFixed(1)}% of Max Supply Circulating` : "Uncapped Maximum Supply",
+        type: p.maxSupply && circPct >= 70 ? "POSITIVE" : "RISK",
+        whyItMatters: p.maxSupply
+          ? `${remainingPct}% of ${p.symbol}'s supply remains to enter circulation, affecting long-term dilution dynamics.`
+          : `Without a hard maximum cap, net inflation depends on ongoing issuance versus burn mechanics.`,
+      },
+      {
+        id: `${p.id}-dec`,
+        title: p.centralizationRisk === "LOW" ? "Broad Decentralization Profile" : "Governance / Validator Concentration",
+        type: p.centralizationRisk === "LOW" ? "POSITIVE" : "RISK",
+        whyItMatters: p.centralizationRisk === "LOW"
+          ? "Distributed consensus participation lowers single-entity censorship or outage risks."
+          : "Concentrated treasury, escrow, or validator control can affect protocol governance decisions.",
+      },
+      {
+        id: `${p.id}-hist`,
+        title: p.rank <= 25 ? "Established Market Tier" : "Mid-Cap Growth Volatility",
+        type: p.rank <= 25 ? "POSITIVE" : "RISK",
+        whyItMatters: `Ranked #${p.rank} globally; larger market caps typically absorb macro selloffs more smoothly than smaller tokens.`,
+      },
+    ],
+    tokenomics: {
+      maxSupply: p.maxSupply,
+      circulatingSupply: p.circulatingSupply,
+      totalSupply: p.totalSupply,
+      inflationRatePercentage: p.inflationRate,
+      distribution: [
+        { label: "Circulating Supply", percentage: Number(circPct.toFixed(1)) },
+        { label: "Locked / Treasury / Unissued", percentage: remainingPct },
+      ],
+      unlockSchedule: [
+        { date: "Ongoing", event: p.staking, percentOfSupply: Math.max(0, Number((p.inflationRate / 12).toFixed(2))) },
+      ],
+      stakingMechanism: p.staking,
+      burningMechanism: p.burning,
+      whaleConcentrationPercentage: p.whaleConcentration,
+      summaryInsight: p.maxSupply
+        ? `Approximately ${circPct.toFixed(1)}% of ${p.symbol}'s ${p.maxSupply.toLocaleString()} hard cap is circulating. ${p.burning}.`
+        : `${p.symbol} does not enforce a hard maximum supply cap. Net supply rate is estimated near ${p.inflationRate}%. ${p.burning}.`,
+    },
+    adoption: {
+      activeDailyUsers: Math.max(15000, Math.round(p.volume24hUsd / 3200)),
+      dailyTransactions: Math.max(40000, Math.round(p.volume24hUsd / 1400)),
+      dappCount: p.category.includes("Layer 1") || p.category.includes("Layer 2") ? 120 : 18,
+      institutionalHolders: p.investors,
+      networkGrowthRate: Number(Math.max(2, Math.min(48, Math.abs(p.change30d) * 0.8 + 6)).toFixed(1)),
+    },
+    risk: {
+      marketRisk: {
+        category: "Market",
+        level: p.marketRisk,
+        explanation: `Reflects ${p.symbol}'s volatility profile, market cap tier (#${p.rank}), and recent 24h move (${p.change24h >= 0 ? "+" : ""}${p.change24h.toFixed(2)}%).`,
+      },
+      technologyRisk: {
+        category: "Technology",
+        level: p.techRisk,
+        explanation: `Assesses operational maturity of ${p.blockchain} since launch (${p.launchDate}).`,
+      },
+      liquidityRisk: {
+        category: "Liquidity",
+        level: liqRisk,
+        explanation: `24h trading volume accounts for ${volRatio.toFixed(2)}% of total market cap across tracked venues.`,
+      },
+      regulatoryRisk: {
+        category: "Regulatory",
+        level: p.regRisk,
+        explanation: `Accounts for global regulatory classification considerations within the ${p.category} sector.`,
+      },
+      centralizationRisk: {
+        category: "Centralization",
+        level: p.centralizationRisk,
+        explanation: `Evaluates validator topology, foundation influence, and whale distribution (~${p.whaleConcentration}%).`,
+      },
+      tokenomicsRisk: {
+        category: "Tokenomics",
+        level: tokRisk,
+        explanation: p.maxSupply
+          ? `${circPct.toFixed(1)}% of max supply is circulating with estimated net inflation around ${p.inflationRate}%.`
+          : `Uncapped supply profile; ongoing issuance (~${p.inflationRate}%) should be weighed against fee burns.`,
+      },
+    },
+    intelligence: {
+      aiExecutiveSummary: {
+        whatIsIt: `${p.name} (${p.symbol}) is a ${p.category} digital asset operating on ${p.blockchain}.`,
+        whyItExists: p.purpose,
+        problemSolved: p.problemSolved,
+        whyItHasValue: `${p.advantages[0]}. Backed by ${volRatio.toFixed(2)}% daily volume-to-market-cap turnover.`,
+        biggestRisks: p.limitations[0] || "Market volatility, liquidity shifts, and evolving regulatory posture.",
+        fullSummary: `${p.purpose} ${p.problemSolved}`,
+      },
+      observations: [
+        {
+          id: `${p.id}-obs-1`,
+          timestamp: "Live Profile",
+          topic: "Market Participation",
+          observation: `${p.name} moved ${p.change24h >= 0 ? "+" : ""}${p.change24h.toFixed(2)}% over 24h with a volume-to-market-cap ratio of ${volRatio.toFixed(2)}%.`,
+          confidenceScore: 0.86,
+          impact: p.change24h > 1 ? "BULLISH" : p.change24h < -1 ? "BEARISH" : "NEUTRAL",
+        },
+      ],
+    },
+  };
+}
+
+// Pre-build the full offline catalog (4 flagship + 26 curated major assets = 30 assets)
+const ALL_CURATED_ASSETS: Record<string, AssetIntelligence> = {
+  ...MOCK_ASSETS_INTELLIGENCE,
+  ...Object.fromEntries(
+    Object.values(CURATED_COIN_PROFILES).map((profile) => [profile.id, buildFromCurated(profile)])
+  ),
+};
+
+function buildGenericFromCoin(
+  coin: Coin,
+  detail?: CoinDetail,
+  overview?: MarketOverview
+): AssetIntelligence {
+  const cleanDesc = detail?.description?.en ? stripHtml(detail.description.en) : "";
+  const category = detail?.categories?.find((c) => c && c.length < 34) || "Digital Asset";
+  const price = coin.current_price || detail?.market_data?.current_price?.usd || 0;
+  const marketCap = coin.market_cap || detail?.market_data?.market_cap?.usd || 0;
+  const volume24h = coin.total_volume || detail?.market_data?.total_volume?.usd || 0;
+  const change1h = coin.price_change_percentage_1h_in_currency ?? 0;
+  const change24h = coin.price_change_percentage_24h ?? detail?.market_data?.price_change_percentage_24h ?? 0;
+  const change7d = coin.price_change_percentage_7d_in_currency ?? detail?.market_data?.price_change_percentage_7d ?? 0;
+  const change30d = detail?.market_data?.price_change_percentage_30d ?? Number((change7d * 1.8).toFixed(2));
+  const change90d = Number((change30d * 1.5).toFixed(2));
+  const change1y = detail?.market_data?.price_change_percentage_1y ?? Number((change30d * 2.2).toFixed(2));
+  const circ = coin.circulating_supply || detail?.market_data?.circulating_supply || 0;
+  const total = coin.total_supply ?? detail?.market_data?.total_supply ?? null;
+  const max = coin.max_supply ?? detail?.market_data?.max_supply ?? null;
+  const ath = coin.ath || detail?.market_data?.ath?.usd || price;
+  const atl = coin.atl || detail?.market_data?.atl?.usd || 0;
+  const drawPct = ath > 0 ? Math.max(0, ((ath - price) / ath) * 100) : 0;
+  const volRatio = marketCap > 0 ? (volume24h / marketCap) * 100 : 0;
+  const circPct = max && max > 0 ? Math.min(100, (circ / max) * 100) : total && total > 0 ? Math.min(100, (circ / total) * 100) : 0;
+  const homepage = detail?.links?.homepage?.find((h) => h && h.startsWith("http")) || "";
+  const rank = coin.market_cap_rank || detail?.market_cap_rank || 0;
+  const spark = coin.sparkline_in_7d?.price?.length ? coin.sparkline_in_7d.price : makeSparkline(price, change7d);
+  const liqRisk = computeLiquidityRisk(marketCap, volume24h);
+  const mktRisk = computeMarketRisk(Math.abs(change24h), marketCap);
+  const tokRisk = computeTokenomicsRisk(circ, max);
+  const summaryText = firstSentence(
+    cleanDesc,
+    `${coin.name} (${coin.symbol.toUpperCase()}) is a ranked #${rank || "—"} ${category.toLowerCase()} tracked live via market data feeds.`
+  );
+
+  return {
+    identity: {
+      id: coin.id,
+      name: coin.name,
+      symbol: coin.symbol.toUpperCase(),
+      logo: coin.image || detail?.image?.large || "",
+      category,
+      assetClass: "CRYPTOCURRENCY",
+      launchDate: "Live Market Listing",
+      blockchain: category,
+      socialLinks: {
+        website: homepage,
+        whitepaper: homepage,
+      },
+    },
+    market: {
+      priceUsd: price,
+      priceChange1h: Number(change1h.toFixed(2)),
+      priceChange24h: Number(change24h.toFixed(2)),
+      priceChange7d: Number(change7d.toFixed(2)),
+      priceChange30d: Number(change30d.toFixed(2)),
+      priceChange90d: Number(change90d.toFixed(2)),
+      priceChange1y: Number(change1y.toFixed(2)),
+      priceChangeAllTime: atl > 0 ? Number((((price - atl) / atl) * 100).toFixed(1)) : 0,
+      marketCapUsd: marketCap,
+      volume24hUsd: volume24h,
+      btcDominance: overview?.btcDominance ?? 57.4,
+      ethDominance: overview?.ethDominance ?? 15.2,
+      circulatingSupply: circ,
+      totalSupply: total,
+      maxSupply: max,
+      athUsd: ath,
+      athDate: "ATH",
+      atlUsd: atl,
+      atlDate: "ATL",
+      sparkline7d: spark,
+    },
+    historical: {
+      priceHistory: [],
+      marketCapHistory: [],
+      volumeHistory: [],
+      drawdownPeriods: [
+        {
+          period: "Current Drawdown from ATH",
+          peakPrice: ath,
+          troughPrice: price,
+          dropPercentage: Number(drawPct.toFixed(1)),
+          durationDays: 0,
+          recoveryDays: null,
+        },
+      ],
+      milestones: [],
+    },
+    fundamentals: {
+      purpose: summaryText,
+      problemSolved: cleanDesc
+        ? cleanDesc.slice(0, 260) + (cleanDesc.length > 260 ? "…" : "")
+        : `Provides live market exposure within the ${category} category (Market Cap Rank #${rank || "—"}).`,
+      useCases: detail?.categories?.slice(0, 4).filter(Boolean) || [category, "Market Liquidity"],
+      realWorldApps: detail?.categories?.slice(0, 3).filter(Boolean) || [category],
+      targetUsers: ["Market Participants", "Research Analysts", "Portfolio Managers"],
+      competitiveAdvantages: [
+        `Ranked #${rank || "—"} globally with ${volRatio.toFixed(2)}% daily volume-to-market-cap turnover`,
+        max ? `Enforces maximum supply cap of ${max.toLocaleString()} ${coin.symbol.toUpperCase()}` : "Active multi-exchange spot market liquidity",
+      ],
+      limitations: [
+        drawPct > 40 ? `Currently trading ${drawPct.toFixed(1)}% below its recorded all-time high` : "Subject to broader crypto market volatility",
+        !max ? "Maximum token supply cap is not fixed or unreported" : "Ongoing market & regulatory uncertainty",
+      ],
+      founders: ["Not reported in feed"],
+      coreOrganization: `${coin.name} Protocol / Community`,
+      developmentTeam: detail?.developer_data?.commit_count_4_weeks
+        ? `Tracked via GitHub (${detail.developer_data.commit_count_4_weeks} commits in the past 4 weeks).`
+        : "Public GitHub commit metrics are not reported for this asset.",
+      majorInvestors: ["Check official documentation"],
+      strategicPartnerships: [`${category} ecosystem`],
+      developerActivity: {
+        commits4Weeks: detail?.developer_data?.commit_count_4_weeks ?? 0,
+        githubStars: detail?.developer_data?.stars ?? 0,
+        forks: detail?.developer_data?.forks ?? 0,
+        mergedPRs: detail?.developer_data?.pull_requests_merged ?? 0,
+        activeContributors: detail?.developer_data?.subscribers ?? 0,
+        commentary: detail?.developer_data?.commit_count_4_weeks
+          ? `Live developer telemetry reports ${detail.developer_data.commit_count_4_weeks} commits and ${detail.developer_data.pull_requests_merged} merged PRs in the last 4 weeks.`
+          : "Automated GitHub developer metrics are not provided by the upstream feed for this asset.",
+      },
+    },
+    trustSignals: [
+      {
+        id: `${coin.id}-liq`,
+        title: volRatio >= 4 ? "Strong Live Liquidity" : volRatio >= 1.5 ? "Moderate Liquidity" : "Thinner Order Book Depth",
+        type: volRatio >= 4 ? "POSITIVE" : "RISK",
+        whyItMatters: `24h volume equals ${volRatio.toFixed(2)}% of market cap (${volume24h > 0 ? `$${(volume24h / 1e6).toFixed(1)}M` : "—"} daily turnover).`,
+      },
+      {
+        id: `${coin.id}-cap`,
+        title: rank > 0 && rank <= 30 ? `Top-${rank} Market Capitalization` : `Market Rank #${rank || "—"}`,
+        type: rank > 0 && rank <= 50 ? "POSITIVE" : "RISK",
+        whyItMatters: "Larger capitalization assets generally carry deeper exchange coverage and narrower bid-ask spreads.",
+      },
+      {
+        id: `${coin.id}-sup`,
+        title: max ? `${circPct.toFixed(1)}% of Max Supply Circulating` : "No Fixed Max Supply Reported",
+        type: max && circPct >= 70 ? "POSITIVE" : "RISK",
+        whyItMatters: max
+          ? "Higher circulating ratios reduce future token unlock dilution pressure."
+          : "Check token emission schedules and treasury wallets before sizing long-term positions.",
+      },
+    ],
+    tokenomics: {
+      maxSupply: max,
+      circulatingSupply: circ,
+      totalSupply: total,
+      inflationRatePercentage: 0,
+      distribution: max && max > 0
+        ? [
+            { label: "Circulating Supply", percentage: Number(circPct.toFixed(1)) },
+            { label: "Remaining / Locked", percentage: Number(Math.max(0, 100 - circPct).toFixed(1)) },
+          ]
+        : [{ label: "Circulating Supply", percentage: 100 }],
+      unlockSchedule: [],
+      stakingMechanism: "Refer to official protocol docs",
+      burningMechanism: "Not reported by feed",
+      whaleConcentrationPercentage: 0,
+      summaryInsight: max
+        ? `${circPct.toFixed(1)}% of ${coin.symbol.toUpperCase()}'s ${max.toLocaleString()} max supply is currently circulating.`
+        : `${circ.toLocaleString()} ${coin.symbol.toUpperCase()} are currently circulating; no hard max supply cap is reported.`,
+    },
+    adoption: {
+      activeDailyUsers: 0,
+      dailyTransactions: 0,
+      dappCount: 0,
+      institutionalHolders: [],
+      networkGrowthRate: Number(Math.max(0, change30d).toFixed(1)),
+    },
+    risk: {
+      marketRisk: {
+        category: "Market",
+        level: mktRisk,
+        explanation: `Computed live from market cap tier (#${rank || "—"}) and 24h price change (${change24h >= 0 ? "+" : ""}${change24h.toFixed(2)}%).`,
+      },
+      technologyRisk: {
+        category: "Technology",
+        level: detail?.developer_data?.commit_count_4_weeks ? "MODERATE" : "MODERATE",
+        explanation: "Independent smart contract & security audits should be verified via official documentation.",
+      },
+      liquidityRisk: {
+        category: "Liquidity",
+        level: liqRisk,
+        explanation: `Live 24h volume-to-market-cap turnover ratio is ${volRatio.toFixed(2)}%.`,
+      },
+      regulatoryRisk: {
+        category: "Regulatory",
+        level: "MODERATE",
+        explanation: `Digital assets in ${category} face evolving regional classification standards.`,
+      },
+      centralizationRisk: {
+        category: "Centralization",
+        level: "MODERATE",
+        explanation: "Review validator count, multi-sig keys, and treasury distribution before allocating.",
+      },
+      tokenomicsRisk: {
+        category: "Tokenomics",
+        level: tokRisk,
+        explanation: max
+          ? `${circPct.toFixed(1)}% circulating vs. reported max supply of ${max.toLocaleString()}.`
+          : "No hard maximum supply reported; evaluate emission schedule externally.",
+      },
+    },
+    intelligence: {
+      aiExecutiveSummary: {
+        whatIsIt: summaryText,
+        whyItExists: `${coin.name} operates within the ${category} segment of the digital asset market.`,
+        problemSolved: cleanDesc ? cleanDesc.slice(0, 220) + (cleanDesc.length > 220 ? "…" : "") : `Serves users and liquidity venues seeking exposure to ${coin.name}.`,
+        whyItHasValue: `Live market cap sits at $${(marketCap / 1e9).toFixed(2)}B with $${(volume24h / 1e6).toFixed(1)}M in 24h trading volume.`,
+        biggestRisks: `Trading ${drawPct.toFixed(1)}% from its ATH with a ${mktRisk.toLowerCase()} live volatility risk classification.`,
+        fullSummary: cleanDesc ? cleanDesc.slice(0, 420) + (cleanDesc.length > 420 ? "…" : "") : summaryText,
+      },
+      observations: [
+        {
+          id: `${coin.id}-live-obs`,
+          timestamp: "Live Feed",
+          topic: "24H Market Telemetry",
+          observation: `${coin.name} (${coin.symbol.toUpperCase()}) changed ${change24h >= 0 ? "+" : ""}${change24h.toFixed(2)}% in 24h (${change7d >= 0 ? "+" : ""}${change7d.toFixed(2)}% over 7d) with ${volRatio.toFixed(2)}% volume-to-market-cap turnover.`,
+          confidenceScore: 0.9,
+          impact: change24h > 1 ? "BULLISH" : change24h < -1 ? "BEARISH" : "NEUTRAL",
+        },
+      ],
+    },
+  };
+}
+
 export class AssetIntelligenceService {
   /**
-   * Retrieves full unified AssetIntelligence model for any asset ID.
-   * Gracefully falls back if asset is not pre-cached in mock dictionary.
+   * Retrieves AssetIntelligence model for any curated asset ID.
+   * Never clones Bitcoin's price or supply onto an unrecognized coin.
    */
   public static getAssetIntelligence(assetId: string = "bitcoin"): AssetIntelligence {
     const key = assetId.toLowerCase();
-    if (MOCK_ASSETS_INTELLIGENCE[key]) {
-      return MOCK_ASSETS_INTELLIGENCE[key];
+    if (ALL_CURATED_ASSETS[key]) {
+      return ALL_CURATED_ASSETS[key];
     }
 
-    // Default fallback asset mapping for unrecognized IDs
-    const base = MOCK_ASSETS_INTELLIGENCE["bitcoin"];
+    const label = assetId
+      .split("-")
+      .map((s) => (s ? s[0].toUpperCase() + s.slice(1) : ""))
+      .join(" ");
+
+    return buildGenericFromCoin({
+      id: key,
+      symbol: key.replace(/-/g, "").slice(0, 5).toUpperCase(),
+      name: label || assetId,
+      image: "",
+      current_price: 0,
+      market_cap: 0,
+      market_cap_rank: 0,
+      fully_diluted_valuation: null,
+      total_volume: 0,
+      high_24h: 0,
+      low_24h: 0,
+      price_change_24h: 0,
+      price_change_percentage_24h: 0,
+      circulating_supply: 0,
+      total_supply: null,
+      max_supply: null,
+      ath: 0,
+      ath_change_percentage: 0,
+      atl: 0,
+    });
+  }
+
+  /**
+   * Hydrates a live Coin (+ optional CoinDetail) into a full AssetIntelligence object,
+   * enriching with curated research fundamentals whenever available.
+   */
+  public static fromLiveCoin(
+    coin: Coin,
+    detail?: CoinDetail,
+    overview?: MarketOverview
+  ): AssetIntelligence {
+    const curated = ALL_CURATED_ASSETS[coin.id.toLowerCase()];
+    if (!curated) {
+      return buildGenericFromCoin(coin, detail, overview);
+    }
+
+    const price = coin.current_price || detail?.market_data?.current_price?.usd || curated.market.priceUsd;
+    const marketCap = coin.market_cap || detail?.market_data?.market_cap?.usd || curated.market.marketCapUsd;
+    const volume = coin.total_volume || detail?.market_data?.total_volume?.usd || curated.market.volume24hUsd;
+    const change24h = coin.price_change_percentage_24h ?? detail?.market_data?.price_change_percentage_24h ?? curated.market.priceChange24h;
+    const change7d = coin.price_change_percentage_7d_in_currency ?? detail?.market_data?.price_change_percentage_7d ?? curated.market.priceChange7d;
+    const change30d = detail?.market_data?.price_change_percentage_30d ?? curated.market.priceChange30d;
+    const change1y = detail?.market_data?.price_change_percentage_1y ?? curated.market.priceChange1y;
+    const ath = coin.ath || detail?.market_data?.ath?.usd || curated.market.athUsd;
+    const atl = coin.atl || detail?.market_data?.atl?.usd || curated.market.atlUsd;
+    const circ = coin.circulating_supply || detail?.market_data?.circulating_supply || curated.market.circulatingSupply;
+    const total = coin.total_supply ?? detail?.market_data?.total_supply ?? curated.market.totalSupply;
+    const max = coin.max_supply ?? detail?.market_data?.max_supply ?? curated.market.maxSupply;
+    const spark = coin.sparkline_in_7d?.price?.length ? coin.sparkline_in_7d.price : curated.market.sparkline7d;
+
     return {
-      ...base,
+      ...curated,
       identity: {
-        ...base.identity,
-        id: assetId,
-        name: assetId.charAt(0).toUpperCase() + assetId.slice(1),
-        symbol: assetId.substring(0, 4).toUpperCase(),
+        ...curated.identity,
+        logo: coin.image || detail?.image?.large || curated.identity.logo,
       },
+      market: {
+        ...curated.market,
+        priceUsd: price,
+        priceChange1h: coin.price_change_percentage_1h_in_currency ?? curated.market.priceChange1h,
+        priceChange24h: change24h,
+        priceChange7d: change7d,
+        priceChange30d: change30d,
+        priceChange1y: change1y,
+        marketCapUsd: marketCap,
+        volume24hUsd: volume,
+        btcDominance: overview?.btcDominance ?? curated.market.btcDominance,
+        ethDominance: overview?.ethDominance ?? curated.market.ethDominance,
+        circulatingSupply: circ,
+        totalSupply: total,
+        maxSupply: max,
+        athUsd: ath,
+        atlUsd: atl,
+        sparkline7d: spark,
+      },
+      tokenomics: {
+        ...curated.tokenomics,
+        circulatingSupply: circ,
+        totalSupply: total,
+        maxSupply: max,
+      },
+      fundamentals: detail?.developer_data?.commit_count_4_weeks
+        ? {
+            ...curated.fundamentals,
+            developerActivity: {
+              ...curated.fundamentals.developerActivity,
+              commits4Weeks: detail.developer_data.commit_count_4_weeks,
+              githubStars: detail.developer_data.stars || curated.fundamentals.developerActivity.githubStars,
+              forks: detail.developer_data.forks || curated.fundamentals.developerActivity.forks,
+              mergedPRs: detail.developer_data.pull_requests_merged || curated.fundamentals.developerActivity.mergedPRs,
+            },
+          }
+        : curated.fundamentals,
     };
   }
 
   /**
-   * Returns list of all available assets with unified intelligence models
+   * Builds a full catalog merging live market coins (up to 100+) with the 30 curated profiles.
+   */
+  public static mergeLiveCatalog(
+    liveCoins?: Coin[],
+    overview?: MarketOverview
+  ): AssetIntelligence[] {
+    if (!liveCoins || liveCoins.length === 0) {
+      return Object.values(ALL_CURATED_ASSETS);
+    }
+
+    const seen = new Set<string>();
+    const merged: AssetIntelligence[] = [];
+
+    for (const coin of liveCoins) {
+      const key = coin.id.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(this.fromLiveCoin(coin, undefined, overview));
+    }
+
+    // Append curated profiles (e.g., Kryptos Protocol or any asset outside the current market page)
+    for (const [key, curated] of Object.entries(ALL_CURATED_ASSETS)) {
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(curated);
+      }
+    }
+
+    return merged;
+  }
+
+  /**
+   * Resolves a single asset from live coin detail / market list / curated catalog.
+   */
+  public static resolveAsset(
+    assetId: string = "bitcoin",
+    liveCoins?: Coin[],
+    detail?: CoinDetail,
+    overview?: MarketOverview
+  ): { asset: AssetIntelligence; isLive: boolean; isCurated: boolean } {
+    const key = assetId.toLowerCase();
+    const isCurated = Boolean(ALL_CURATED_ASSETS[key]);
+    const matchingCoin = liveCoins?.find((c) => c.id.toLowerCase() === key);
+
+    if (matchingCoin) {
+      return {
+        asset: this.fromLiveCoin(matchingCoin, detail, overview),
+        isLive: true,
+        isCurated,
+      };
+    }
+
+    if (detail) {
+      const synthCoin: Coin = {
+        id: detail.id,
+        symbol: detail.symbol,
+        name: detail.name,
+        image: detail.image?.large || detail.image?.small || "",
+        current_price: detail.market_data?.current_price?.usd ?? 0,
+        market_cap: detail.market_data?.market_cap?.usd ?? 0,
+        market_cap_rank: detail.market_cap_rank ?? 0,
+        fully_diluted_valuation: detail.market_data?.fully_diluted_valuation?.usd ?? null,
+        total_volume: detail.market_data?.total_volume?.usd ?? 0,
+        high_24h: detail.market_data?.high_24h?.usd ?? 0,
+        low_24h: detail.market_data?.low_24h?.usd ?? 0,
+        price_change_24h: 0,
+        price_change_percentage_24h: detail.market_data?.price_change_percentage_24h ?? 0,
+        price_change_percentage_7d_in_currency: detail.market_data?.price_change_percentage_7d,
+        circulating_supply: detail.market_data?.circulating_supply ?? 0,
+        total_supply: detail.market_data?.total_supply ?? null,
+        max_supply: detail.market_data?.max_supply ?? null,
+        ath: detail.market_data?.ath?.usd ?? 0,
+        ath_change_percentage: detail.market_data?.ath_change_percentage?.usd ?? 0,
+        atl: detail.market_data?.atl?.usd ?? 0,
+      };
+      return {
+        asset: this.fromLiveCoin(synthCoin, detail, overview),
+        isLive: true,
+        isCurated,
+      };
+    }
+
+    return {
+      asset: this.getAssetIntelligence(assetId),
+      isLive: false,
+      isCurated,
+    };
+  }
+
+  /**
+   * Returns list of all curated offline assets (30 assets).
    */
   public static getAllAssets(): AssetIntelligence[] {
-    return Object.values(MOCK_ASSETS_INTELLIGENCE);
+    return Object.values(ALL_CURATED_ASSETS);
   }
 }
