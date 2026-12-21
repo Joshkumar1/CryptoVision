@@ -233,12 +233,12 @@ function GlobalSearch() {
     query.trim().length < 1
       ? []
       : (coins ?? [])
-          .filter(
-            (c) =>
-              c.name.toLowerCase().includes(query.toLowerCase()) ||
-              c.symbol.toLowerCase().includes(query.toLowerCase())
-          )
-          .slice(0, 6);
+        .filter(
+          (c) =>
+            c.name.toLowerCase().includes(query.toLowerCase()) ||
+            c.symbol.toLowerCase().includes(query.toLowerCase())
+        )
+        .slice(0, 6);
 
   const handleSelect = (coin: Coin) => {
     navigate(`/asset/${coin.id}`);
@@ -491,11 +491,11 @@ export function Header() {
     <header className="dg-header sticky top-3 sm:top-4 lg:top-5 z-30 flex h-14 items-center justify-between rounded-[22px] px-4 sm:px-5 gap-2.5 transition-colors">
       {/* Left: Page Title & Breadcrumb Brand */}
       <div className="flex items-center gap-3 shrink-0 min-w-0">
-        <h1 className="text-sm sm:text-base font-bold text-text-primary tracking-tight whitespace-nowrap flex items-center gap-2 truncate">
+        <h1 className="dg-display text-sm sm:text-[15px] font-bold text-text-primary tracking-tight whitespace-nowrap flex items-center gap-2 truncate">
           <span>{pageName}</span>
         </h1>
-        <span className="hidden 2xl:inline-block text-xs text-text-muted font-mono">
-          // Evidence-grounded multi-model alpha
+        <span className="hidden 2xl:inline-block text-[11px] text-text-muted font-medium">
+          Evidence-grounded multi-model alpha
         </span>
       </div>
 
@@ -511,7 +511,7 @@ export function Header() {
                 key={p}
                 onClick={() => setPersona(p)}
                 className={cn(
-                  "px-3 py-1 rounded-full font-mono text-[10px] uppercase font-semibold transition-all flex items-center gap-1.5 cursor-pointer",
+                  "px-3 py-1 rounded-full text-[11px] capitalize font-semibold transition-all flex items-center gap-1.5 cursor-pointer",
                   isSelected
                     ? "dg-pill-active"
                     : "text-text-tertiary hover:text-text-primary"
@@ -520,8 +520,8 @@ export function Header() {
                   p === "EXPLORE"
                     ? "Explore Mode: Visual analogies & plain English for beginners"
                     : p === "RESEARCH"
-                    ? "Research Mode: Structured claims & evidence verification audits"
-                    : "Analyst Mode: Advanced raw quant telemetry & sensitivity models"
+                      ? "Research Mode: Structured claims & evidence verification audits"
+                      : "Analyst Mode: Advanced raw quant telemetry & sensitivity models"
                 }
               >
                 {p === "EXPLORE" && <Sparkles className="h-3 w-3" />}
@@ -537,12 +537,12 @@ export function Header() {
         {regime && (
           <div
             className={cn(
-              "hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-semibold tracking-wide transition-all",
+              "hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide transition-all",
               regime.state === "BULLISH"
                 ? "dg-badge-pos"
                 : regime.state === "BEARISH"
-                ? "dg-badge-neg"
-                : "dg-badge-neutral"
+                  ? "dg-badge-neg"
+                  : "dg-badge-neutral"
             )}
             title={regime.description}
           >
@@ -558,7 +558,7 @@ export function Header() {
           title="Return to Editorial Flagship Canvas"
         >
           <Globe className="h-3.5 w-3.5 text-text-tertiary group-hover:text-text-primary group-hover:rotate-12 transition-transform" />
-          <span className="hidden xl:inline text-[11px] uppercase tracking-wider font-mono">Flagship</span>
+          <span className="hidden xl:inline text-[11px] font-semibold tracking-wide">Flagship</span>
         </Link>
 
         <ThemeToggleButton />

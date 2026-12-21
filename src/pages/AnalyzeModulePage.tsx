@@ -99,15 +99,15 @@ export const AnalyzeModulePage: React.FC = () => {
             <span className="p-2 rounded-2xl bg-cyan-400/15 text-cyan-400 border border-cyan-400/30">
               <ChartIcon className="h-5 w-5" />
             </span>
-            <span className="text-xs font-mono font-bold tracking-widest text-cyan-400 uppercase">
-              MODULE 3 — QUANTITATIVE DATA EVALUATION
+            <span className="text-[11px] font-semibold tracking-wider text-cyan-400 uppercase">
+              Module 3 — Quantitative Data Evaluation
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-white flex items-center gap-3">
-            〽 ANALYZE QUANTITATIVE WORKSPACE
+          <h1 className="dg-display text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-3">
+            〽 Analyze Quantitative Workspace
           </h1>
-          <p className="text-xs font-sans text-white/60 mt-1 max-w-xl">
-            Answers: <strong className="text-white">"What does the historical and current data tell me?"</strong> Quantitative evaluation workspace with performance horizons, historical investment simulations, risk metrics, and multi-asset comparisons.
+          <p className="text-[13px] text-white/60 mt-1.5 max-w-xl leading-relaxed">
+            Answers: <strong className="text-white font-semibold">"What does the historical and current data tell me?"</strong> Quantitative evaluation workspace with performance horizons, historical investment simulations, risk metrics, and multi-asset comparisons.
           </p>
         </div>
 
@@ -120,15 +120,15 @@ export const AnalyzeModulePage: React.FC = () => {
       <div className="p-4 rounded-2xl bg-[#0a0d16] border border-white/10 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <img src={asset.identity.logo} alt={asset.identity.name} className="h-8 w-8 rounded-full" />
-          <span className="text-base font-bold font-mono text-white">{asset.identity.name} ({asset.identity.symbol})</span>
+          <span className="dg-display text-base font-bold text-white">{asset.identity.name} <span className="font-mono text-xs font-medium text-white/50">({asset.identity.symbol})</span></span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono text-white/40">Select Asset:</span>
+          <span className="text-xs font-medium text-white/50">Select Asset:</span>
           <select
             value={asset.identity.id}
             onChange={(e) => navigate(`/analyze/${e.target.value}`)}
-            className="px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 text-xs font-mono text-white focus:outline-none"
+            className="dg-input px-3 py-1.5 rounded-full text-xs font-medium focus:outline-none cursor-pointer"
           >
             {allAssets.map((ast) => (
               <option key={ast.identity.id} value={ast.identity.id} className="bg-[#0a0d16]">
@@ -139,10 +139,10 @@ export const AnalyzeModulePage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <Link to="/explore" className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/10 text-xs font-mono text-white/80">
+          <Link to="/explore" className="dg-pill px-3.5 py-1.5 rounded-full text-xs font-semibold">
             ✦ Explore Market
           </Link>
-          <Link to={`/research/${asset.identity.id}`} className="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 text-xs font-mono font-bold">
+          <Link to={`/research/${asset.identity.id}`} className="px-3.5 py-1.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 text-xs font-semibold">
             🔥 Research Asset
           </Link>
         </div>

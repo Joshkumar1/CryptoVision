@@ -1289,50 +1289,131 @@ html.dark .nav-active-glow {
 /* ── LIGHT FROSTED GLASS (Default — Reference Match) ── */
 .dashboard-glass[data-dashboard-theme="light"] {
   color-scheme: light;
-  color: #0f172a;
+  color: #0b1220;
   background-color: #c9d2de;
 
-  /* Remap Dashboard semantic tokens only within .dashboard-glass */
+  /* Winning Glass Typography: Plus Jakarta Sans (Display/UI) + Inter (Body) + JetBrains Mono (Tickers) */
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+  --font-ranade: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Source custom properties */
   --cv-background:       #cbd4e0;
-  --cv-surface-0:        rgba(255, 255, 255, 0.50);
-  --cv-surface-1:        rgba(255, 255, 255, 0.64);
-  --cv-surface-2:        rgba(241, 245, 249, 0.74);
-  --cv-surface-3:        rgba(226, 232, 240, 0.84);
+  --cv-surface-0:        rgba(255, 255, 255, 0.54);
+  --cv-surface-1:        rgba(255, 255, 255, 0.68);
+  --cv-surface-2:        rgba(241, 245, 249, 0.78);
+  --cv-surface-3:        rgba(226, 232, 240, 0.86);
 
   --cv-border:           rgba(71, 85, 105, 0.16);
-  --cv-border-hover:     rgba(51, 65, 85, 0.28);
-  --cv-border-gold:      rgba(180, 83, 9, 0.38);
-  --cv-border-glass:     rgba(255, 255, 255, 0.82);
+  --cv-border-hover:     rgba(51, 65, 85, 0.30);
+  --cv-border-gold:      rgba(146, 64, 14, 0.36);
+  --cv-border-glass:     rgba(255, 255, 255, 0.84);
 
-  --cv-text-primary:     #0f172a;
-  --cv-text-secondary:   #334155;
-  --cv-text-tertiary:    #475569;
-  --cv-text-muted:       #64748b;
+  /* Deep Ink Slate Hierarchy (WCAG AA+ on frosted glass) */
+  --cv-text-primary:     #0b1220;
+  --cv-text-secondary:   #2b3a4e;
+  --cv-text-tertiary:    #516075;
+  --cv-text-muted:       #5e6e82;
 
+  /* Accessible Jewel Accents */
   --cv-accent:           #047857;
   --cv-accent-hover:     #059669;
   --cv-accent-muted:     rgba(16, 185, 129, 0.14);
 
-  --cv-gold:             #b45309;
-  --cv-gold-hover:       #d97706;
+  --cv-gold:             #92400e;
+  --cv-gold-hover:       #b45309;
   --cv-gold-muted:       rgba(245, 158, 11, 0.16);
 
   --cv-mint:             #047857;
   --cv-mint-hover:       #059669;
   --cv-mint-muted:       rgba(16, 185, 129, 0.14);
 
-  --cv-cyan:             #2563eb;
-  --cv-cyan-hover:       #1d4ed8;
+  --cv-cyan:             #1d4ed8;
+  --cv-cyan-hover:       #2563eb;
   --cv-cyan-muted:       rgba(59, 130, 246, 0.14);
 
   --cv-positive:         #047857;
   --cv-positive-muted:   rgba(16, 185, 129, 0.14);
   --cv-negative:         #be123c;
   --cv-negative-muted:   rgba(244, 63, 94, 0.13);
-  --cv-warning:          #b45309;
-  --cv-warning-muted:    rgba(245, 158, 11, 0.15);
-  --cv-info:             #2563eb;
+  --cv-warning:          #92400e;
+  --cv-warning-muted:    rgba(245, 158, 11, 0.16);
+  --cv-info:             #1d4ed8;
   --cv-info-muted:       rgba(59, 130, 246, 0.14);
+
+  /* CRITICAL: Re-declare Tailwind v4 --color-* tokens locally so they don't inherit :root's resolved dark hexes! */
+  --color-background:     var(--cv-background);
+  --color-surface-0:      var(--cv-surface-0);
+  --color-surface-1:      var(--cv-surface-1);
+  --color-surface-2:      var(--cv-surface-2);
+  --color-surface-3:      var(--cv-surface-3);
+
+  --color-border:         var(--cv-border);
+  --color-border-hover:   var(--cv-border-hover);
+  --color-border-gold:    var(--cv-border-gold);
+  --color-border-glass:   var(--cv-border-glass);
+
+  --color-text-primary:   var(--cv-text-primary);
+  --color-text-secondary: var(--cv-text-secondary);
+  --color-text-tertiary:  var(--cv-text-tertiary);
+  --color-text-muted:     var(--cv-text-muted);
+
+  --color-accent:         var(--cv-accent);
+  --color-accent-hover:   var(--cv-accent-hover);
+  --color-accent-muted:   var(--cv-accent-muted);
+
+  --color-gold:           var(--cv-gold);
+  --color-gold-hover:     var(--cv-gold-hover);
+  --color-gold-muted:     var(--cv-gold-muted);
+
+  --color-mint:           var(--cv-mint);
+  --color-mint-hover:     var(--cv-mint-hover);
+  --color-mint-muted:     var(--cv-mint-muted);
+
+  --color-cyan:           var(--cv-cyan);
+  --color-cyan-hover:     var(--cv-cyan-hover);
+  --color-cyan-muted:     var(--cv-cyan-muted);
+
+  --color-positive:       var(--cv-positive);
+  --color-positive-muted: var(--cv-positive-muted);
+  --color-negative:       var(--cv-negative);
+  --color-negative-muted: var(--cv-negative-muted);
+  --color-warning:        var(--cv-warning);
+  --color-warning-muted:  var(--cv-warning-muted);
+  --color-info:           var(--cv-info);
+  --color-info-muted:     var(--cv-info-muted);
+}
+
+/* Dashboard-only typography rules (Plus Jakarta Sans headings/metrics + Inter body + clean tabular figures) */
+.dashboard-glass {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+  --font-ranade: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.dashboard-glass h1,
+.dashboard-glass h2,
+.dashboard-glass h3,
+.dashboard-glass h4,
+.dashboard-glass h5,
+.dashboard-glass h6,
+.dashboard-glass .font-ranade,
+.dashboard-glass .dg-display {
+  font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  letter-spacing: -0.025em;
+}
+
+.dashboard-glass .tabular,
+.dashboard-glass .dg-num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.dashboard-glass .font-mono {
+  font-family: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
 }
 
 .dashboard-glass[data-dashboard-theme="light"] ::selection {
@@ -1723,64 +1804,163 @@ html.dark .nav-active-glow {
 /* Readable slate text for unstyled dark-mode white text (preserve solid accent/gradient buttons) */
 .dashboard-glass[data-dashboard-theme="light"] .text-white:not(.dg-keep-white):not([class*="bg-gradient-to-r"]):not([class*="bg-rose-600"]):not([class*="bg-emerald-600"]):not([class*="bg-blue-600"]):not([class*="bg-indigo-600"]):not([class*="bg-[#121212]"]):not([class*="bg-[#00dc82]"]):not([class*="bg-black"]):not(.dg-toggle-dark-pill),
 .dashboard-glass[data-dashboard-theme="light"] .text-white\/90:not(.dg-keep-white) {
-  color: #0f172a;
+  color: #0b1220;
 }
 .dashboard-glass[data-dashboard-theme="light"] .text-white\/80:not(.dg-keep-white) {
   color: #1e293b;
 }
 .dashboard-glass[data-dashboard-theme="light"] .text-white\/70:not(.dg-keep-white),
 .dashboard-glass[data-dashboard-theme="light"] .text-white\/60:not(.dg-keep-white) {
-  color: #334155;
+  color: #2b3a4e;
 }
 .dashboard-glass[data-dashboard-theme="light"] .text-white\/50:not(.dg-keep-white),
 .dashboard-glass[data-dashboard-theme="light"] .text-white\/40:not(.dg-keep-white),
 .dashboard-glass[data-dashboard-theme="light"] .text-white\/30:not(.dg-keep-white) {
-  color: #475569;
+  color: #516075;
 }
 .dashboard-glass[data-dashboard-theme="light"] .placeholder\:text-white\/30::placeholder,
 .dashboard-glass[data-dashboard-theme="light"] .placeholder\:text-white\/40::placeholder,
 .dashboard-glass[data-dashboard-theme="light"] .placeholder-white\/40::placeholder {
-  color: #64748b;
+  color: #5e6e82;
 }
-.dashboard-glass[data-dashboard-theme="light"] .text-\[\#00dc82\] {
-  color: #047857;
-}
-.dashboard-glass[data-dashboard-theme="light"] .text-\[\#ff5b5b\] {
-  color: #be123c;
-}
-.dashboard-glass[data-dashboard-theme="light"] .text-\[\#f2c94c\] {
-  color: #b45309;
-}
-.dashboard-glass[data-dashboard-theme="light"] .text-amber-400 {
-  color: #b45309;
-}
-.dashboard-glass[data-dashboard-theme="light"] .text-cyan-400 {
-  color: #0369a1;
-}
+/* High-contrast jewel colors (including opacity-suffixed variants used on badges/cards) */
+.dashboard-glass[data-dashboard-theme="light"] .text-\[\#00dc82\],
+.dashboard-glass[data-dashboard-theme="light"] .text-\[\#00dc82\]\/80,
 .dashboard-glass[data-dashboard-theme="light"] .text-emerald-400,
 .dashboard-glass[data-dashboard-theme="light"] .text-emerald-300 {
   color: #047857;
 }
+.dashboard-glass[data-dashboard-theme="light"] .text-\[\#ff5b5b\],
 .dashboard-glass[data-dashboard-theme="light"] .text-rose-400,
-.dashboard-glass[data-dashboard-theme="light"] .text-rose-300 {
+.dashboard-glass[data-dashboard-theme="light"] .text-rose-300,
+.dashboard-glass[data-dashboard-theme="light"] .text-red-400,
+.dashboard-glass[data-dashboard-theme="light"] .text-red-300 {
   color: #be123c;
 }
+.dashboard-glass[data-dashboard-theme="light"] .text-\[\#f2c94c\],
+.dashboard-glass[data-dashboard-theme="light"] .text-amber-400,
+.dashboard-glass[data-dashboard-theme="light"] .text-amber-400\/80,
+.dashboard-glass[data-dashboard-theme="light"] .text-amber-300,
+.dashboard-glass[data-dashboard-theme="light"] .text-amber-300\/80 {
+  color: #92400e;
+}
+.dashboard-glass[data-dashboard-theme="light"] .bg-amber-400\/10,
+.dashboard-glass[data-dashboard-theme="light"] .bg-amber-400\/15 {
+  background-color: rgba(245, 158, 11, 0.16);
+}
+.dashboard-glass[data-dashboard-theme="light"] .border-amber-400\/20,
+.dashboard-glass[data-dashboard-theme="light"] .border-amber-400\/30 {
+  border-color: rgba(217, 119, 6, 0.34);
+}
+.dashboard-glass[data-dashboard-theme="light"] .text-orange-400 {
+  color: #c2410c;
+}
+.dashboard-glass[data-dashboard-theme="light"] .text-cyan-400,
+.dashboard-glass[data-dashboard-theme="light"] .text-\[\#2f80ed\] {
+  color: #0369a1;
+}
 .dashboard-glass[data-dashboard-theme="light"] .text-purple-400,
-.dashboard-glass[data-dashboard-theme="light"] .text-purple-300 {
+.dashboard-glass[data-dashboard-theme="light"] .text-purple-300,
+.dashboard-glass[data-dashboard-theme="light"] .text-purple-200 {
   color: #6d28d9;
+}
+.dashboard-glass[data-dashboard-theme="light"] .text-\[\#8f9cae\] {
+  color: #516075;
 }
 .dashboard-glass[data-dashboard-theme="light"] .bg-\[\#00dc82\].text-black {
   color: #052e16;
 }
 .dashboard-glass[data-dashboard-theme="light"] .hover\:text-white:hover:not([class*="bg-gradient-to-r"]) {
-  color: #0f172a;
+  color: #0b1220;
+}
+
+/* Make Tailwind gray hover backgrounds crisp frosted tint on light glass */
+.dashboard-glass[data-dashboard-theme="light"] .hover\:bg-white\/\[0\.06\]:hover,
+.dashboard-glass[data-dashboard-theme="light"] .hover\:bg-white\/\[0\.08\]:hover,
+.dashboard-glass[data-dashboard-theme="light"] .hover\:bg-white\/10:hover {
+  background-color: rgba(255, 255, 255, 0.78);
+}
+
+/* Ensure crisp dark slate text on white active pill buttons inside light glass */
+.dashboard-glass[data-dashboard-theme="light"] .bg-white.text-black {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 247, 252, 0.92) 100%);
+  color: #0b1220;
+  border: 1px solid rgba(255, 255, 255, 1);
+  box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 /* ── DARK SMOKED GLASS (Companion Toggle Mode) ── */
 .dashboard-glass[data-dashboard-theme="dark"] {
   color-scheme: dark;
-  color: #f8fafc;
+  color: #f1f5f9;
   background-color: #0d1320;
+
+  --cv-background:        #0c1220;
+  --cv-surface-0:         rgba(15, 23, 42, 0.50);
+  --cv-surface-1:         rgba(18, 27, 46, 0.62);
+  --cv-surface-2:         rgba(30, 41, 59, 0.68);
+  --cv-surface-3:         rgba(51, 65, 85, 0.76);
+  --cv-border:            rgba(255, 255, 255, 0.12);
+  --cv-border-hover:      rgba(255, 255, 255, 0.24);
+  --cv-border-glass:      rgba(255, 255, 255, 0.14);
+  --cv-text-primary:      #f1f5f9;
+  --cv-text-secondary:    #cbd5e1;
+  --cv-text-tertiary:     #94a3b8;
+  --cv-text-muted:        #7c8ca3;
+  --cv-accent:            #34d399;
+  --cv-accent-hover:      #6ee7b7;
+  --cv-accent-muted:      rgba(52, 211, 153, 0.16);
+  --cv-gold:              #fbbf24;
+  --cv-gold-hover:        #fcd34d;
+  --cv-gold-muted:        rgba(251, 191, 36, 0.16);
+  --cv-mint:              #34d399;
+  --cv-mint-hover:        #6ee7b7;
+  --cv-mint-muted:        rgba(52, 211, 153, 0.16);
+  --cv-cyan:              #38bdf8;
+  --cv-cyan-hover:        #7dd3fc;
+  --cv-cyan-muted:        rgba(56, 189, 248, 0.16);
+  --cv-positive:          #34d399;
+  --cv-positive-muted:    rgba(52, 211, 153, 0.16);
+  --cv-negative:          #fb7185;
+  --cv-negative-muted:    rgba(251, 113, 133, 0.16);
+  --cv-warning:           #fbbf24;
+  --cv-warning-muted:     rgba(251, 191, 36, 0.16);
+  --cv-info:              #38bdf8;
+  --cv-info-muted:        rgba(56, 189, 248, 0.16);
+
+  /* Local Tailwind v4 token re-declaration for dark smoked glass */
+  --color-background:     var(--cv-background);
+  --color-surface-0:      var(--cv-surface-0);
+  --color-surface-1:      var(--cv-surface-1);
+  --color-surface-2:      var(--cv-surface-2);
+  --color-surface-3:      var(--cv-surface-3);
+  --color-border:         var(--cv-border);
+  --color-border-hover:   var(--cv-border-hover);
+  --color-border-glass:   var(--cv-border-glass);
+  --color-text-primary:   var(--cv-text-primary);
+  --color-text-secondary: var(--cv-text-secondary);
+  --color-text-tertiary:  var(--cv-text-tertiary);
+  --color-text-muted:     var(--cv-text-muted);
+  --color-accent:         var(--cv-accent);
+  --color-accent-hover:   var(--cv-accent-hover);
+  --color-accent-muted:   var(--cv-accent-muted);
+  --color-gold:           var(--cv-gold);
+  --color-gold-hover:     var(--cv-gold-hover);
+  --color-gold-muted:     var(--cv-gold-muted);
+  --color-mint:           var(--cv-mint);
+  --color-mint-hover:     var(--cv-mint-hover);
+  --color-mint-muted:     var(--cv-mint-muted);
+  --color-cyan:           var(--cv-cyan);
+  --color-cyan-hover:     var(--cv-cyan-hover);
+  --color-cyan-muted:     var(--cv-cyan-muted);
+  --color-positive:       var(--cv-positive);
+  --color-positive-muted: var(--cv-positive-muted);
+  --color-negative:       var(--cv-negative);
+  --color-negative-muted: var(--cv-negative-muted);
+  --color-warning:        var(--cv-warning);
+  --color-warning-muted:  var(--cv-warning-muted);
+  --color-info:           var(--cv-info);
+  --color-info-muted:     var(--cv-info-muted);
 }
 
 .dashboard-glass[data-dashboard-theme="dark"] .dg-backdrop {

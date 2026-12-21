@@ -23,21 +23,21 @@ import {
 // Primary Navigation according to Product Identity:
 // ✦ EXPLORE | 🔥 RESEARCH | 〽 ANALYZE | News | Narratives | Compare | Research Lab | Learn
 const PRIMARY_NAV = [
-  { label: "✦ EXPLORE",    href: "/explore",      icon: Compass },
-  { label: "🔥 RESEARCH",   href: "/research",     icon: Flame },
-  { label: "〽 ANALYZE",    href: "/analyze",      icon: BarChart3 },
-  { label: "News",         href: "/news",         icon: Newspaper },
-  { label: "Narratives",   href: "/narratives",   icon: Layers },
-  { label: "Compare",      href: "/compare",      icon: GitCompareArrows },
+  { label: "✦ EXPLORE", href: "/explore", icon: Compass },
+  { label: "🔥 RESEARCH", href: "/research", icon: Flame },
+  { label: "〽 ANALYZE", href: "/analyze", icon: BarChart3 },
+  { label: "News", href: "/news", icon: Newspaper },
+  { label: "Narratives", href: "/narratives", icon: Layers },
+  { label: "Compare", href: "/compare", icon: GitCompareArrows },
   { label: "Research Lab", href: "/research-lab", icon: FlaskConical },
-  { label: "Learn",        href: "/learn",        icon: GraduationCap },
+  { label: "Learn", href: "/learn", icon: GraduationCap },
 ];
 
 const UTILITY_NAV = [
-  { label: "Watchlist",       href: "/watchlist",     icon: Star },
-  { label: "Risk Radar",      href: "/risk",          icon: ShieldAlert },
-  { label: "Due Diligence",   href: "/due-diligence", icon: Sparkles },
-  { label: "Trust Center",    href: "/trust",         icon: ShieldAlert },
+  { label: "Watchlist", href: "/watchlist", icon: Star },
+  { label: "Risk Radar", href: "/risk", icon: ShieldAlert },
+  { label: "Due Diligence", href: "/due-diligence", icon: Sparkles },
+  { label: "Trust Center", href: "/trust", icon: ShieldAlert },
 ];
 
 const BOTTOM_ITEMS = [
@@ -81,10 +81,10 @@ export function Sidebar() {
         </div>
         {!sidebarCollapsed && (
           <div className="flex flex-col">
-            <span className="text-sm font-bold text-text-primary tracking-tight flex items-center leading-none">
+            <span className="dg-display text-[14px] font-bold text-text-primary tracking-tight flex items-center leading-none">
               CryptoVision
             </span>
-            <span className="text-[9px] font-mono text-text-muted tracking-widest uppercase mt-1">
+            <span className="text-[9px] font-semibold text-text-muted tracking-[0.14em] uppercase mt-1">
               Institutional AI
             </span>
           </div>
@@ -95,7 +95,7 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto py-4 px-2.5 space-y-5 no-scrollbar">
         <div>
           {!sidebarCollapsed && (
-            <p className="px-3 mb-2 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-text-muted">
+            <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-text-muted">
               Workspace
             </p>
           )}
@@ -131,7 +131,7 @@ export function Sidebar() {
         {/* Utilities: Watchlist & Risk Radar */}
         <div>
           {!sidebarCollapsed && (
-            <p className="px-3 mb-2 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-text-muted">
+            <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-text-muted">
               Analysis & Due Diligence
             </p>
           )}
@@ -213,7 +213,7 @@ export function Sidebar() {
           ) : (
             <>
               <PanelLeftClose className="h-4 w-4" />
-              <span className="text-[11px] font-mono">Collapse</span>
+              <span className="text-[11px] font-medium">Collapse</span>
             </>
           )}
         </button>

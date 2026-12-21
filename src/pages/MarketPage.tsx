@@ -144,7 +144,7 @@ export function MarketPage() {
             <button
               onClick={() => setViewMode("heatmap")}
               className={cn(
-                "flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full transition-all cursor-pointer",
+                "flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full transition-all cursor-pointer",
                 viewMode === "heatmap"
                   ? "dg-pill-accent"
                   : "text-text-tertiary hover:text-text-primary"
@@ -167,7 +167,7 @@ export function MarketPage() {
             </button>
           </div>
 
-          <span className="hidden sm:inline text-xs font-bold text-accent font-mono">
+          <span className="hidden sm:inline text-xs font-semibold text-accent tabular">
             {filtered?.length ?? 0} Assets
           </span>
         </div>
@@ -264,7 +264,7 @@ export function MarketPage() {
                             </td>
 
                             {/* Price */}
-                            <td className="py-3.5 px-4 text-right font-extrabold text-text-primary font-mono text-sm tabular">
+                            <td className="py-3.5 px-4 text-right font-bold text-text-primary text-sm tabular">
                               {formatPrice(coin.current_price)}
                             </td>
 
@@ -302,11 +302,11 @@ export function MarketPage() {
                             {/* ── RESEARCH MODE COLUMNS ── */}
                             {persona === "RESEARCH" && (
                               <>
-                                <td className="py-3.5 px-4 text-right text-text-secondary font-mono text-xs font-semibold hidden sm:table-cell tabular">
+                                <td className="py-3.5 px-4 text-right text-text-secondary text-xs font-semibold hidden sm:table-cell tabular">
                                   {formatMarketCap(coin.market_cap)}
                                 </td>
                                 <td className="py-3.5 px-4 text-center hidden md:table-cell">
-                                  <span className="text-xs font-mono font-bold text-text-primary bg-surface-0 px-2 py-1 rounded-lg border border-border/80">
+                                  <span className="text-xs font-semibold text-text-primary bg-surface-0 px-2.5 py-1 rounded-full border border-border/80 tabular">
                                     {coin.circulating_supply
                                       ? `${((coin.circulating_supply / (coin.total_supply || coin.circulating_supply)) * 100).toFixed(0)}% Float`
                                       : "High Float"}

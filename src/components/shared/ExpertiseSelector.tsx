@@ -15,7 +15,7 @@ export const ExpertiseSelector: React.FC<{ className?: string }> = ({ className 
 
   return (
     <div className={cn("dg-recessed inline-flex items-center gap-1 p-1 rounded-full select-none", className)}>
-      <span className="text-[10px] font-mono uppercase tracking-widest text-text-muted px-2 hidden sm:inline-block">
+      <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted px-2 hidden sm:inline-block">
         Mode:
       </span>
       {options.map((opt) => {
@@ -27,7 +27,7 @@ export const ExpertiseSelector: React.FC<{ className?: string }> = ({ className 
             type="button"
             onClick={() => setLevel(opt.id)}
             className={cn(
-              "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono transition-all cursor-pointer",
+              "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer",
               active
                 ? "dg-pill-active font-semibold"
                 : "text-text-tertiary hover:text-text-primary"

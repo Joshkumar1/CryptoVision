@@ -39,15 +39,15 @@ export const ResearchModulePage: React.FC = () => {
             <span className="p-2 rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/30">
               <Flame className="h-5 w-5" />
             </span>
-            <span className="text-xs font-mono font-bold tracking-widest text-rose-400 uppercase">
-              MODULE 2 — ASSET CREDIBILITY & UTILITY
+            <span className="text-[11px] font-semibold tracking-wider text-rose-400 uppercase">
+              Module 2 — Asset Credibility & Utility
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-white flex items-center gap-3">
-            🔥 RESEARCH ASSET INTELLIGENCE
+          <h1 className="dg-display text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-3">
+            🔥 Research Asset Intelligence
           </h1>
-          <p className="text-xs font-sans text-white/60 mt-1 max-w-xl">
-            Answers: <strong className="text-white">"What is this cryptocurrency and can I trust it?"</strong> Understand the asset beyond price—examining organization, purpose, trust signals, tokenomics, and risk factors.
+          <p className="text-[13px] text-white/60 mt-1.5 max-w-xl leading-relaxed">
+            Answers: <strong className="text-white font-semibold">"What is this cryptocurrency and can I trust it?"</strong> Understand the asset beyond price—examining organization, purpose, trust signals, tokenomics, and risk factors.
           </p>
         </div>
 
@@ -60,18 +60,18 @@ export const ResearchModulePage: React.FC = () => {
       <div className="p-4 rounded-2xl bg-[#0a0d16] border border-white/10 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <img src={asset.identity.logo} alt={asset.identity.name} className="h-8 w-8 rounded-full" />
-          <span className="text-base font-bold font-mono text-white">{asset.identity.name} ({asset.identity.symbol})</span>
-          <span className="text-xs font-mono text-amber-400 bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/20">
+          <span className="dg-display text-base font-bold text-white">{asset.identity.name} <span className="font-mono text-xs font-medium text-white/50">({asset.identity.symbol})</span></span>
+          <span className="text-[11px] font-semibold text-amber-400 bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/20 whitespace-nowrap">
             {asset.identity.category}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono text-white/40">Switch Asset:</span>
+          <span className="text-xs font-medium text-white/50">Switch Asset:</span>
           <select
             value={asset.identity.id}
             onChange={(e) => navigate(`/research/${e.target.value}`)}
-            className="px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 text-xs font-mono text-white focus:outline-none"
+            className="dg-input px-3 py-1.5 rounded-full text-xs font-medium focus:outline-none cursor-pointer"
           >
             {allAssets.map((ast) => (
               <option key={ast.identity.id} value={ast.identity.id} className="bg-[#0a0d16]">
@@ -85,13 +85,13 @@ export const ResearchModulePage: React.FC = () => {
         <div className="flex items-center gap-2">
           <Link
             to="/explore"
-            className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/10 text-xs font-mono text-white/80 transition-colors"
+            className="dg-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors"
           >
             ✦ Explore Market
           </Link>
           <Link
             to={`/analyze/${asset.identity.id}`}
-            className="px-3 py-1.5 rounded-xl bg-cyan-400/15 text-cyan-400 border border-cyan-400/30 hover:bg-cyan-400/25 text-xs font-mono font-bold transition-colors"
+            className="px-3.5 py-1.5 rounded-full bg-cyan-400/15 text-cyan-400 border border-cyan-400/30 hover:bg-cyan-400/25 text-xs font-semibold transition-colors"
           >
             〽 Analyze Performance →
           </Link>

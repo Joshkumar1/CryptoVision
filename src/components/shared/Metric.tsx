@@ -27,13 +27,13 @@ export function Metric({ label, value, change, size = "default", className }: Me
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-text-tertiary group-hover:text-text-primary transition-colors">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary group-hover:text-text-primary transition-colors">
           {label}
         </span>
         {change != null && (
           <span
             className={cn(
-              "inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full tabular leading-none shrink-0",
+              "inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full tabular leading-none shrink-0",
               isPositive
                 ? "dg-badge-pos"
                 : isNegative
@@ -54,7 +54,7 @@ export function Metric({ label, value, change, size = "default", className }: Me
       </div>
 
       <div className="flex items-baseline justify-between gap-2">
-        <span className={cn("text-text-primary tabular leading-none", sizeClasses[size])}>
+        <span className={cn("dg-display text-text-primary tabular leading-none", sizeClasses[size])}>
           {value}
         </span>
       </div>

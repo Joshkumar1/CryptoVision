@@ -21,7 +21,7 @@ export function AppShell() {
   return (
     <div
       data-dashboard-theme={dashboardTheme}
-      className="dashboard-glass relative flex min-h-screen text-text-primary antialiased overflow-x-hidden transition-colors duration-300 font-ranade inner-app"
+      className="dashboard-glass relative flex min-h-screen text-text-primary antialiased overflow-x-hidden transition-colors duration-300 inner-app"
     >
       <ScrollToTop />
 

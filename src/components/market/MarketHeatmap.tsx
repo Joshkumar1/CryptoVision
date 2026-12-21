@@ -145,7 +145,7 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
           <div className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">
             Visualized Assets
           </div>
-          <div className="text-xl font-extrabold text-text-primary tabular mt-0.5">
+          <div className="dg-display text-xl font-bold text-text-primary tabular mt-0.5">
             {filteredCoins.length} Coins
           </div>
         </div>
@@ -153,7 +153,7 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
           <div className="text-[10px] font-bold uppercase tracking-wider text-positive">
             Advancing Tokens ({period.toUpperCase()})
           </div>
-          <div className="text-xl font-extrabold text-positive tabular mt-0.5">
+          <div className="dg-display text-xl font-bold text-positive tabular mt-0.5">
             {gainers.length} Assets
           </div>
         </div>
@@ -161,7 +161,7 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
           <div className="text-[10px] font-bold uppercase tracking-wider text-negative">
             Declining Tokens ({period.toUpperCase()})
           </div>
-          <div className="text-xl font-extrabold text-negative tabular mt-0.5">
+          <div className="dg-display text-xl font-bold text-negative tabular mt-0.5">
             {losers.length} Assets
           </div>
         </div>
@@ -169,7 +169,7 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
           <div className="text-[10px] font-bold uppercase tracking-wider text-info">
             Sector Breadth
           </div>
-          <div className="text-xl font-extrabold text-info tabular mt-0.5">
+          <div className="dg-display text-xl font-bold text-info tabular mt-0.5">
             {filteredCoins.length > 0 ? `${((gainers.length / filteredCoins.length) * 100).toFixed(0)}% Green` : "—"}
           </div>
         </div>
@@ -264,7 +264,7 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
                     )}
                   />
                   <div className="min-w-0">
-                    <div className="font-extrabold text-sm text-text-primary tracking-tight leading-tight group-hover:text-accent transition-colors truncate">
+                    <div className="dg-display font-bold text-sm text-text-primary tracking-tight leading-tight group-hover:text-accent transition-colors truncate">
                       {coin.name}
                     </div>
                     <div className="text-[10px] font-mono text-text-tertiary uppercase mt-0.5">
@@ -282,7 +282,7 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
               <div className="pt-3 relative z-0">
                 <div
                   className={cn(
-                    "font-extrabold tabular tracking-tight text-text-primary",
+                    "dg-display font-bold tabular tracking-tight text-text-primary",
                     isTopTier ? "text-2xl sm:text-3xl" : isSecondTier ? "text-xl" : "text-base"
                   )}
                 >
@@ -292,7 +292,7 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
                 <div className="flex items-center justify-between mt-1.5 gap-1">
                   <span
                     className={cn(
-                      "text-xs font-extrabold tabular px-2 py-0.5 rounded-full inline-flex items-center gap-0.5",
+                      "text-xs font-bold tabular px-2 py-0.5 rounded-full inline-flex items-center gap-0.5",
                       color.badge
                     )}
                   >
@@ -300,7 +300,7 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
                     {changeVal?.toFixed(2)}%
                   </span>
 
-                  <span className="text-[10px] text-text-tertiary font-mono hidden sm:inline tabular">
+                  <span className="text-[10px] text-text-tertiary font-medium hidden sm:inline tabular">
                     {formatMarketCap(coin.market_cap)}
                   </span>
                 </div>
