@@ -14,8 +14,8 @@ export const ExpertiseSelector: React.FC<{ className?: string }> = ({ className 
   ];
 
   return (
-    <div className={cn("inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.05] border border-white/10 backdrop-blur-md select-none", className)}>
-      <span className="text-[10px] font-mono uppercase tracking-widest text-white/40 px-2 hidden sm:inline-block">
+    <div className={cn("dg-recessed inline-flex items-center gap-1 p-1 rounded-full select-none", className)}>
+      <span className="text-[10px] font-mono uppercase tracking-widest text-text-muted px-2 hidden sm:inline-block">
         Mode:
       </span>
       {options.map((opt) => {
@@ -29,11 +29,11 @@ export const ExpertiseSelector: React.FC<{ className?: string }> = ({ className 
             className={cn(
               "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono transition-all cursor-pointer",
               active
-                ? "bg-white text-black font-semibold shadow-md"
-                : "text-white/60 hover:text-white hover:bg-white/[0.06]"
+                ? "dg-pill-active font-semibold"
+                : "text-text-tertiary hover:text-text-primary"
             )}
           >
-            <Icon className={cn("h-3 w-3", active ? "text-black" : opt.color)} />
+            <Icon className={cn("h-3 w-3", active ? "text-text-primary" : opt.color)} />
             <span>{opt.label}</span>
           </button>
         );

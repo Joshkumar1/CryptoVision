@@ -47,27 +47,27 @@ export function PersonaSegmentBanner() {
   const Icon = current.icon;
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl serene-card border border-white/10 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs transition-all">
+    <div className="dg-card p-4 sm:p-5 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs transition-all">
       <div className="flex items-start sm:items-center gap-3.5">
         <div className={cn("p-2.5 rounded-xl border flex-shrink-0 shadow-sm", current.color)}>
           <Icon className="h-4.5 w-4.5 animate-pulse" />
         </div>
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-bold text-white text-sm tracking-tight">{current.label}</span>
+            <span className="font-bold text-text-primary text-sm tracking-tight">{current.label}</span>
             <span className={cn("text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border", current.badgeClass)}>
               {current.badge}
             </span>
-            <span className="text-[10px] font-mono text-white/40">
-              • Posture: <strong className="text-white font-medium">{current.tone}</strong>
+            <span className="text-[10px] font-mono text-text-muted">
+              • Posture: <strong className="text-text-primary font-medium">{current.tone}</strong>
             </span>
           </div>
-          <p className="text-white/60 text-xs mt-1 leading-relaxed max-w-2xl">{current.tagline}</p>
+          <p className="text-text-secondary text-xs mt-1 leading-relaxed max-w-2xl">{current.tagline}</p>
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {current.features.map((feat) => (
               <span
                 key={feat}
-                className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white/[0.03] border border-white/10 text-white/60"
+                className="dg-pill text-[10px] font-mono px-2.5 py-0.5 rounded-full"
               >
                 ✓ {feat}
               </span>
@@ -77,7 +77,7 @@ export function PersonaSegmentBanner() {
       </div>
 
       {/* Segment Switcher Buttons */}
-      <div className="flex items-center gap-1 bg-white/[0.04] p-1 rounded-full border border-white/10 self-start lg:self-center shadow-sm">
+      <div className="dg-recessed flex items-center gap-1 p-1 rounded-full self-start lg:self-center">
         {(["EXPLORE", "RESEARCH", "ANALYST"] as const).map((p) => {
           const isSelected = persona === p;
           return (
@@ -85,10 +85,10 @@ export function PersonaSegmentBanner() {
               key={p}
               onClick={() => setPersona(p)}
               className={cn(
-                "px-3.5 py-1 rounded-full text-xs font-mono transition-all capitalize flex items-center gap-1.5",
+                "px-3.5 py-1 rounded-full text-xs font-mono transition-all capitalize flex items-center gap-1.5 cursor-pointer",
                 isSelected
-                  ? "bg-white text-black font-semibold shadow-md"
-                  : "text-white/50 hover:text-white hover:bg-white/[0.04] font-medium"
+                  ? "dg-pill-active font-semibold"
+                  : "text-text-tertiary hover:text-text-primary font-medium"
               )}
             >
               {p === "EXPLORE" && <Sparkles className="h-3 w-3" />}

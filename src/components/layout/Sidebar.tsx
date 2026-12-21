@@ -65,27 +65,26 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 flex h-screen flex-col",
-        "border-r border-white/10 bg-[#080b12]/80 backdrop-blur-2xl shadow-[4px_0_30px_rgba(0,0,0,0.6)]",
+        "dg-sidebar fixed left-3 sm:left-4 lg:left-5 top-3 sm:top-4 lg:top-5 bottom-3 sm:bottom-4 lg:bottom-5 z-40 flex flex-col rounded-[26px] overflow-hidden",
         "transition-all duration-250 ease-out",
-        sidebarCollapsed ? "w-[60px]" : "w-[220px]"
+        sidebarCollapsed ? "w-[60px]" : "w-[216px]"
       )}
     >
       {/* Brand Logo & Name (Editorial Flagship Link) */}
       <Link
         to="/"
         title="Return to Flagship"
-        className="flex h-[64px] items-center gap-2.5 px-4 border-b border-white/10 flex-shrink-0 group hover:bg-white/[0.03] transition-colors"
+        className="flex h-[64px] items-center gap-2.5 px-4 border-b border-border/60 flex-shrink-0 group hover:bg-surface-0/50 transition-colors"
       >
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-black font-serif italic font-bold text-xs shadow-md transition-transform group-hover:scale-105">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white dg-keep-white font-serif italic font-bold text-xs shadow-md transition-transform group-hover:scale-105">
           ✦
         </div>
         {!sidebarCollapsed && (
           <div className="flex flex-col">
-            <span className="text-sm font-bold text-white tracking-tight flex items-center leading-none">
+            <span className="text-sm font-bold text-text-primary tracking-tight flex items-center leading-none">
               CryptoVision
             </span>
-            <span className="text-[9px] font-mono text-white/40 tracking-widest uppercase mt-1">
+            <span className="text-[9px] font-mono text-text-muted tracking-widest uppercase mt-1">
               Institutional AI
             </span>
           </div>
@@ -96,7 +95,7 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto py-4 px-2.5 space-y-5 no-scrollbar">
         <div>
           {!sidebarCollapsed && (
-            <p className="px-3 mb-2 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-white/40">
+            <p className="px-3 mb-2 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-text-muted">
               Workspace
             </p>
           )}
@@ -111,15 +110,15 @@ export function Sidebar() {
                     className={cn(
                       "relative flex items-center gap-3 rounded-xl px-3 py-2 text-xs transition-all duration-200",
                       active
-                        ? "bg-white/[0.09] backdrop-blur-md text-white font-semibold border border-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.18)]"
-                        : "text-white/60 hover:bg-white/[0.04] hover:text-white font-medium hover:border hover:border-white/5"
+                        ? "dg-nav-active font-semibold"
+                        : "dg-nav-idle font-medium"
                     )}
                   >
-                    <item.icon className={cn("shrink-0", sidebarCollapsed ? "h-4.5 w-4.5" : "h-4 w-4", active ? "text-[#00dc82]" : "text-white/60")} />
+                    <item.icon className={cn("shrink-0", sidebarCollapsed ? "h-4.5 w-4.5" : "h-4 w-4", active ? "text-accent" : "text-text-tertiary")} />
                     {!sidebarCollapsed && (
                       <div className="flex items-center justify-between flex-1 truncate">
                         <span className="truncate">{item.label}</span>
-                        {active && <span className="h-1.5 w-1.5 rounded-full bg-[#00dc82] shadow-[0_0_8px_#00dc82]" />}
+                        {active && <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_currentColor]" />}
                       </div>
                     )}
                   </Link>
@@ -132,7 +131,7 @@ export function Sidebar() {
         {/* Utilities: Watchlist & Risk Radar */}
         <div>
           {!sidebarCollapsed && (
-            <p className="px-3 mb-2 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-white/40">
+            <p className="px-3 mb-2 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-text-muted">
               Analysis & Due Diligence
             </p>
           )}
@@ -147,21 +146,21 @@ export function Sidebar() {
                     className={cn(
                       "relative flex items-center gap-3 rounded-xl px-3 py-2 text-xs transition-all duration-200",
                       active
-                        ? "bg-white/10 text-white font-semibold border border-white/15 shadow-sm"
-                        : "text-white/60 hover:bg-white/[0.04] hover:text-white font-medium"
+                        ? "dg-nav-active font-semibold"
+                        : "dg-nav-idle font-medium"
                     )}
                   >
-                    <item.icon className={cn("shrink-0", sidebarCollapsed ? "h-4.5 w-4.5" : "h-4 w-4", active ? "text-[#00dc82]" : "text-white/60")} />
+                    <item.icon className={cn("shrink-0", sidebarCollapsed ? "h-4.5 w-4.5" : "h-4 w-4", active ? "text-accent" : "text-text-tertiary")} />
                     {!sidebarCollapsed && (
                       <>
                         <span className="flex-1 truncate">{item.label}</span>
                         {item.href === "/watchlist" && watchlist.length > 0 && (
-                          <span className="text-[10px] font-mono font-semibold bg-white/10 text-[#00dc82] border border-white/10 rounded-full px-2 py-0.5 leading-none">
+                          <span className="text-[10px] font-mono font-bold bg-rose-500 text-white dg-keep-white shadow-sm rounded-full px-1.5 py-0.5 leading-none">
                             {watchlist.length}
                           </span>
                         )}
                         {active && item.href !== "/watchlist" && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#00dc82]" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                         )}
                       </>
                     )}
@@ -174,14 +173,14 @@ export function Sidebar() {
       </nav>
 
       {/* Bottom Settings & Collapse */}
-      <div className="border-t border-white/10 px-2.5 py-3 space-y-1">
+      <div className="border-t border-border/60 px-2.5 py-3 space-y-1">
         {/* Link back to Flagship Landing */}
         <Link
           to="/"
           title={sidebarCollapsed ? "Flagship Editorial" : undefined}
-          className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs text-white/70 hover:bg-white/[0.06] hover:text-white transition-all font-medium"
+          className="dg-nav-idle flex items-center gap-3 rounded-xl px-3 py-2 text-xs transition-all font-medium"
         >
-          <span className="flex h-4 w-4 shrink-0 items-center justify-center font-serif text-[11px] text-white">✦</span>
+          <span className="flex h-4 w-4 shrink-0 items-center justify-center font-serif text-[11px] text-text-secondary">✦</span>
           {!sidebarCollapsed && <span className="flex-1 text-xs">Flagship Canvas</span>}
         </Link>
 
@@ -195,11 +194,11 @@ export function Sidebar() {
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2 text-xs transition-all duration-200",
                 active
-                  ? "bg-white/10 text-white font-semibold"
-                  : "text-white/60 hover:bg-white/[0.04] hover:text-white font-medium"
+                  ? "dg-nav-active font-semibold"
+                  : "dg-nav-idle font-medium"
               )}
             >
-              <item.icon className={cn("h-4 w-4 shrink-0", active ? "text-[#00dc82]" : "text-white/60")} />
+              <item.icon className={cn("h-4 w-4 shrink-0", active ? "text-accent" : "text-text-tertiary")} />
               {!sidebarCollapsed && <span>{item.label}</span>}
             </Link>
           );
@@ -207,7 +206,7 @@ export function Sidebar() {
 
         <button
           onClick={toggleSidebar}
-          className="flex w-full items-center justify-center gap-2 rounded-xl py-2 text-white/40 hover:text-white hover:bg-white/[0.04] transition-all duration-150 mt-1"
+          className="flex w-full items-center justify-center gap-2 rounded-xl py-2 text-text-muted hover:text-text-primary hover:bg-surface-0/50 transition-all duration-150 mt-1 cursor-pointer"
         >
           {sidebarCollapsed ? (
             <PanelLeft className="h-4 w-4" />

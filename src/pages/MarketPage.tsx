@@ -119,19 +119,19 @@ export function MarketPage() {
       )}
 
       {/* ── Control Header: Search Bar & Primary View Mode Switcher ── */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 glass-surface p-3.5 rounded-2xl border border-white/10 card-highlight shadow-xl">
+      <div className="dg-card flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl">
         <div className="relative max-w-md w-full">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted pointer-events-none" />
           <Input
             placeholder="Search coin by name or symbol (e.g. Bitcoin, SOL)..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-10 bg-white/[0.04] border-white/10 backdrop-blur-md text-white placeholder:text-white/40 focus-visible:border-accent"
+            className="dg-input pl-9 h-10 rounded-full"
           />
           {search && (
             <button
               onClick={() => setSearch("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-text-tertiary hover:text-text-primary px-1.5 py-0.5 rounded"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-text-tertiary hover:text-text-primary px-1.5 py-0.5 rounded cursor-pointer"
             >
               ✕
             </button>
@@ -140,34 +140,34 @@ export function MarketPage() {
 
         <div className="flex items-center gap-3 self-end sm:self-auto">
           {/* Primary View Toggle: Heatmap vs Table */}
-          <div className="flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-white/10 backdrop-blur-md shadow-inner">
+          <div className="dg-recessed flex items-center gap-1 p-1 rounded-full">
             <button
               onClick={() => setViewMode("heatmap")}
               className={cn(
-                "flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-lg transition-all",
+                "flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full transition-all cursor-pointer",
                 viewMode === "heatmap"
-                  ? "bg-accent/20 text-accent border border-accent/40 shadow-sm backdrop-blur-md"
-                  : "text-text-tertiary hover:text-white hover:bg-white/[0.06]"
+                  ? "dg-pill-accent"
+                  : "text-text-tertiary hover:text-text-primary"
               )}
             >
-              <LayoutGrid className="h-4 w-4" />
+              <LayoutGrid className="h-3.5 w-3.5" />
               Primary Heatmap
             </button>
             <button
               onClick={() => setViewMode("table")}
               className={cn(
-                "flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-lg transition-all",
+                "flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full transition-all cursor-pointer",
                 viewMode === "table"
-                  ? "bg-accent/20 text-accent border border-accent/40 shadow-sm backdrop-blur-md"
-                  : "text-text-tertiary hover:text-white hover:bg-white/[0.06]"
+                  ? "dg-pill-accent"
+                  : "text-text-tertiary hover:text-text-primary"
               )}
             >
-              <List className="h-4 w-4" />
+              <List className="h-3.5 w-3.5" />
               Table View
             </button>
           </div>
 
-          <span className="hidden sm:inline text-xs font-bold text-text-tertiary font-mono">
+          <span className="hidden sm:inline text-xs font-bold text-accent font-mono">
             {filtered?.length ?? 0} Assets
           </span>
         </div>
@@ -179,11 +179,11 @@ export function MarketPage() {
       ) : (
         <div className="space-y-4">
           {/* ── Perfectly Formatted Table Container ── */}
-          <div className="overflow-hidden rounded-2xl border border-white/10 glass-panel card-highlight shadow-2xl backdrop-blur-2xl bg-[#0c1017]/70">
+          <div className="dg-card overflow-hidden rounded-2xl">
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 bg-white/[0.04] text-text-secondary text-[11px] font-bold uppercase tracking-wider sticky top-0 backdrop-blur-xl z-10">
+                  <tr className="border-b border-border bg-surface-0/60 text-text-secondary text-[11px] font-bold uppercase tracking-wider sticky top-0 backdrop-blur-xl z-10">
                     <th className="py-3.5 px-4 w-12 text-center">#</th>
                     <th className="py-3.5 px-4 text-left min-w-[180px]">Asset Name</th>
                     <th className="py-3.5 px-4 text-right">Price (USD)</th>

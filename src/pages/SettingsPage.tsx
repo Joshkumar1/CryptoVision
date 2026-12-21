@@ -87,7 +87,7 @@ function SelectionGrid<T extends { code: string; name: string; symbol?: string; 
 }
 
 export function SettingsPage() {
-  const { currency, language, setCurrency, setLanguage, theme, setTheme } = useAppStore();
+  const { currency, language, setCurrency, setLanguage, dashboardTheme, setDashboardTheme } = useAppStore();
   const { data: coins } = useCoins(0, 30);
 
 
@@ -247,31 +247,31 @@ export function SettingsPage() {
           {[
             {
               id: "light",
-              label: "Light Crystal Glass",
-              description: "Frosted white porcelain glass, razor-sharp typography, and warm amber gold accents.",
-              primary: "#f4f3fa",
-              cardBg: "#ffffff",
-              accent: "#7c3aed",
+              label: "Light Frosted Glass",
+              description: "Airy slate-blue mist backdrop, translucent frosted panels, crisp dark slate typography, and soft specular rims.",
+              primary: "linear-gradient(135deg, #d7dee8 0%, #c1cad7 55%, #98a5b8 100%)",
+              cardBg: "rgba(255, 255, 255, 0.72)",
+              accent: "#059669",
             },
             {
               id: "dark",
-              label: "Dark Imperial Glass",
-              description: "Deep amethyst cosmic void, luminous neon purple highlights, and radiant gold glints.",
-              primary: "#090317",
-              cardBg: "#1e0b40",
-              accent: "#c084fc",
+              label: "Dark Smoked Glass",
+              description: "Deep slate ambient backdrop, smoked translucent glass surfaces, crisp highlights, and glowing emerald accents.",
+              primary: "linear-gradient(135deg, #0c1220 0%, #111827 55%, #090e1a 100%)",
+              cardBg: "rgba(255, 255, 255, 0.08)",
+              accent: "#34d399",
             },
           ].map((themeOption) => {
-            const isSelected = theme === themeOption.id;
+            const isSelected = dashboardTheme === themeOption.id;
             return (
               <button
                 key={themeOption.id}
-                onClick={() => setTheme(themeOption.id as "light" | "dark")}
+                onClick={() => setDashboardTheme(themeOption.id as "light" | "dark")}
                 className={cn(
-                  "relative flex flex-col gap-3 p-4 rounded-2xl border transition-all text-left glass-card-hover",
+                  "relative flex flex-col gap-3 p-4 rounded-2xl border transition-all text-left dg-card-hover cursor-pointer",
                   isSelected
-                    ? "border-gold/70 bg-gold/10 shadow-lg shadow-gold/10"
-                    : "border-border/60 bg-surface-0/60 hover:border-accent/40"
+                    ? "border-accent bg-accent/10 shadow-lg"
+                    : "border-border bg-surface-0/60 hover:border-accent/40"
                 )}
               >
                 <div
@@ -279,19 +279,19 @@ export function SettingsPage() {
                   style={{ background: themeOption.primary, borderColor: themeOption.accent + "40" }}
                 >
                   <div
-                    className="h-9 w-24 rounded-lg flex items-center justify-center gap-1.5 border shadow-sm"
-                    style={{ background: themeOption.cardBg, borderColor: themeOption.accent + "60" }}
+                    className="h-9 w-24 rounded-lg flex items-center justify-center gap-1.5 border shadow-sm backdrop-blur-md"
+                    style={{ background: themeOption.cardBg, borderColor: "rgba(255,255,255,0.65)" }}
                   >
                     <div className="h-2 w-2 rounded-full" style={{ background: themeOption.accent }} />
                     <div className="h-1 w-10 rounded-full" style={{ background: themeOption.accent + "80" }} />
                   </div>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <div>
                     <span className="text-xs font-extrabold text-text-primary block">{themeOption.label}</span>
                     <span className="text-[11px] text-text-tertiary mt-0.5 line-clamp-1">{themeOption.description}</span>
                   </div>
-                  {isSelected && <CheckCircle className="h-4 w-4 text-gold flex-shrink-0" />}
+                  {isSelected && <CheckCircle className="h-4 w-4 text-accent flex-shrink-0" />}
                 </div>
               </button>
             );

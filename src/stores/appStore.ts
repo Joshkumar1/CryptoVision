@@ -21,6 +21,7 @@ interface AppState {
   alerts: CustomAlert[];
   evidenceModalData: EvidenceAuditTrail | null;
   theme: "light" | "dark";
+  dashboardTheme: "light" | "dark";
 
   // ── Authentication & User Profile ──
   user: UserProfile | null;
@@ -44,6 +45,8 @@ interface AppState {
   isWatched: (coinId: string) => boolean;
   toggleTheme: () => void;
   setTheme: (theme: "light" | "dark") => void;
+  toggleDashboardTheme: () => void;
+  setDashboardTheme: (theme: "light" | "dark") => void;
 
   // Auth Actions
   login: (profile?: Partial<UserProfile>) => void;
@@ -77,6 +80,7 @@ export const useAppStore = create<AppState>()(
       persona: "RESEARCH",
       evidenceModalData: null,
       theme: "dark",
+      dashboardTheme: "light",
       user: {
         id: "usr-quant-01",
         name: "Alex Sterling",
@@ -166,6 +170,9 @@ export const useAppStore = create<AppState>()(
       isWatched: (coinId) => get().watchlist.includes(coinId),
       toggleTheme: () => set((s) => ({ theme: s.theme === "dark" ? "light" : "dark" })),
       setTheme: (theme) => set({ theme }),
+      toggleDashboardTheme: () =>
+        set((s) => ({ dashboardTheme: s.dashboardTheme === "dark" ? "light" : "dark" })),
+      setDashboardTheme: (dashboardTheme) => set({ dashboardTheme }),
 
       // Portfolio Actions
       addHolding: (holding) =>
@@ -310,6 +317,7 @@ export const useAppStore = create<AppState>()(
         user: state.user,
         isAuthenticated: state.isAuthenticated,
         theme: state.theme,
+        dashboardTheme: state.dashboardTheme,
         theses: state.theses,
         thesisHistory: state.thesisHistory,
       }),

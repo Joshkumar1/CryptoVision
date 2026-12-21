@@ -60,72 +60,56 @@ const SECTORS: Record<SectorFilter, { label: string; coinIds: string[] }> = {
 };
 
 function getHeatmapColor(change: number | undefined): {
-  bg: string;
-  border: string;
+  tile: string;
   text: string;
   badge: string;
-  glow: string;
 } {
   if (change == null) {
     return {
-      bg: "bg-surface-2/40 backdrop-blur-xl",
-      border: "border-white/10",
+      tile: "dg-tile-neutral",
       text: "text-text-tertiary",
-      badge: "bg-white/5 text-text-tertiary border border-white/10",
-      glow: "",
+      badge: "dg-pill",
     };
   }
   if (change >= 10) {
     return {
-      bg: "bg-gradient-to-br from-emerald-500/25 via-emerald-600/15 to-[#05140d]/80 backdrop-blur-xl",
-      border: "border-emerald-400/50 hover:border-emerald-300",
-      text: "text-emerald-300",
-      badge: "bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 backdrop-blur-md shadow-sm",
-      glow: "shadow-[0_8px_25px_rgba(0,220,130,0.22),inset_0_1px_0_rgba(255,255,255,0.25)]",
+      tile: "dg-tile-pos-lg",
+      text: "text-positive",
+      badge: "dg-badge-pos",
     };
   }
   if (change >= 3) {
     return {
-      bg: "bg-gradient-to-br from-emerald-500/18 via-emerald-600/10 to-[#07130e]/75 backdrop-blur-xl",
-      border: "border-emerald-500/35 hover:border-emerald-400/60",
-      text: "text-emerald-400",
-      badge: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 backdrop-blur-md",
-      glow: "shadow-[0_4px_20px_rgba(0,220,130,0.14),inset_0_1px_0_rgba(255,255,255,0.18)]",
+      tile: "dg-tile-pos-md",
+      text: "text-positive",
+      badge: "dg-badge-pos",
     };
   }
   if (change > 0) {
     return {
-      bg: "bg-emerald-500/10 backdrop-blur-xl hover:bg-emerald-500/15",
-      border: "border-emerald-500/25 hover:border-emerald-500/45",
-      text: "text-emerald-400",
-      badge: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/20",
-      glow: "shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]",
+      tile: "dg-tile-pos-sm",
+      text: "text-positive",
+      badge: "dg-badge-pos",
     };
   }
   if (change <= -10) {
     return {
-      bg: "bg-gradient-to-br from-rose-500/25 via-rose-600/15 to-[#160608]/80 backdrop-blur-xl",
-      border: "border-rose-400/50 hover:border-rose-300",
-      text: "text-rose-300",
-      badge: "bg-rose-500/25 text-rose-300 border border-rose-400/40 backdrop-blur-md shadow-sm",
-      glow: "shadow-[0_8px_25px_rgba(255,91,91,0.22),inset_0_1px_0_rgba(255,255,255,0.25)]",
+      tile: "dg-tile-neg-lg",
+      text: "text-negative",
+      badge: "dg-badge-neg",
     };
   }
   if (change <= -3) {
     return {
-      bg: "bg-gradient-to-br from-rose-500/18 via-rose-600/10 to-[#14080a]/75 backdrop-blur-xl",
-      border: "border-rose-500/35 hover:border-rose-400/60",
-      text: "text-rose-400",
-      badge: "bg-rose-500/20 text-rose-300 border border-rose-500/30 backdrop-blur-md",
-      glow: "shadow-[0_4px_20px_rgba(255,91,91,0.14),inset_0_1px_0_rgba(255,255,255,0.18)]",
+      tile: "dg-tile-neg-md",
+      text: "text-negative",
+      badge: "dg-badge-neg",
     };
   }
   return {
-    bg: "bg-rose-500/10 backdrop-blur-xl hover:bg-rose-500/15",
-    border: "border-rose-500/25 hover:border-rose-500/45",
-    text: "text-rose-400",
-    badge: "bg-rose-500/15 text-rose-400 border border-rose-500/20",
-    glow: "shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]",
+    tile: "dg-tile-neg-sm",
+    text: "text-negative",
+    badge: "dg-badge-neg",
   };
 }
 
@@ -155,9 +139,9 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
 
   return (
     <div className="space-y-4">
-      {/* ── Heatmap Stats Bar (Glassmorphic Specular Cards) ── */}
+      {/* ── Heatmap Stats Bar (Frosted Glass KPI Cards) ── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-2xl glass-surface border border-white/10 card-highlight shadow-lg hover:border-white/20 transition-all">
+        <div className="dg-card dg-card-hover p-3.5 rounded-2xl">
           <div className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">
             Visualized Assets
           </div>
@@ -165,7 +149,7 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
             {filteredCoins.length} Coins
           </div>
         </div>
-        <div className="p-3.5 rounded-2xl glass-surface border border-positive/30 card-highlight glass-glow-emerald hover:border-positive/50 shadow-lg transition-all">
+        <div className="dg-kpi-pos dg-card-hover p-3.5 rounded-2xl backdrop-blur-xl transition-all">
           <div className="text-[10px] font-bold uppercase tracking-wider text-positive">
             Advancing Tokens ({period.toUpperCase()})
           </div>
@@ -173,7 +157,7 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
             {gainers.length} Assets
           </div>
         </div>
-        <div className="p-3.5 rounded-2xl glass-surface border border-negative/30 card-highlight glass-glow-rose hover:border-negative/50 shadow-lg transition-all">
+        <div className="dg-kpi-neg dg-card-hover p-3.5 rounded-2xl backdrop-blur-xl transition-all">
           <div className="text-[10px] font-bold uppercase tracking-wider text-negative">
             Declining Tokens ({period.toUpperCase()})
           </div>
@@ -181,18 +165,18 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
             {losers.length} Assets
           </div>
         </div>
-        <div className="p-3.5 rounded-2xl glass-surface border border-accent/30 card-highlight glass-glow-emerald hover:border-accent/50 shadow-lg transition-all">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-accent">
+        <div className="dg-kpi-accent dg-card-hover p-3.5 rounded-2xl backdrop-blur-xl transition-all">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-info">
             Sector Breadth
           </div>
-          <div className="text-xl font-extrabold text-accent tabular mt-0.5">
+          <div className="text-xl font-extrabold text-info tabular mt-0.5">
             {filteredCoins.length > 0 ? `${((gainers.length / filteredCoins.length) * 100).toFixed(0)}% Green` : "—"}
           </div>
         </div>
       </div>
 
       {/* ── Heatmap Controls (Frosted Glass Control Dock) ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 glass-surface p-3.5 rounded-2xl border border-white/10 card-highlight shadow-xl">
+      <div className="dg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl">
         {/* Sector Tabs */}
         <div className="flex flex-wrap gap-1.5">
           {(Object.keys(SECTORS) as SectorFilter[]).map((s) => (
@@ -200,10 +184,10 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
               key={s}
               onClick={() => setSector(s)}
               className={cn(
-                "text-xs font-bold px-3 py-1.5 rounded-xl transition-all",
+                "text-xs font-bold px-3.5 py-1.5 rounded-full transition-all cursor-pointer",
                 sector === s
-                  ? "bg-accent/20 text-accent border border-accent/40 shadow-sm backdrop-blur-md"
-                  : "text-text-tertiary hover:text-text-primary hover:bg-white/[0.06] border border-transparent"
+                  ? "dg-pill-accent"
+                  : "text-text-tertiary hover:text-text-primary hover:bg-surface-0/60 border border-transparent"
               )}
             >
               {SECTORS[s].label}
@@ -212,14 +196,14 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
         </div>
 
         {/* Period Selector */}
-        <div className="flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-white/10 backdrop-blur-md self-start sm:self-auto shadow-inner">
+        <div className="dg-recessed flex items-center gap-1 p-1 rounded-full self-start sm:self-auto">
           <button
             onClick={() => setPeriod("24h")}
             className={cn(
-              "text-xs font-bold px-3 py-1 rounded-lg transition-all",
+              "text-xs font-bold px-3.5 py-1 rounded-full transition-all cursor-pointer",
               period === "24h"
-                ? "bg-white/[0.12] text-white border border-white/20 shadow-xs backdrop-blur-sm"
-                : "text-text-tertiary hover:text-white"
+                ? "dg-pill-active"
+                : "text-text-tertiary hover:text-text-primary"
             )}
           >
             24H Heatmap
@@ -227,10 +211,10 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
           <button
             onClick={() => setPeriod("7d")}
             className={cn(
-              "text-xs font-bold px-3 py-1 rounded-lg transition-all",
+              "text-xs font-bold px-3.5 py-1 rounded-full transition-all cursor-pointer",
               period === "7d"
-                ? "bg-white/[0.12] text-white border border-white/20 shadow-xs backdrop-blur-sm"
-                : "text-text-tertiary hover:text-white"
+                ? "dg-pill-active"
+                : "text-text-tertiary hover:text-text-primary"
             )}
           >
             7D Trend Map
@@ -257,10 +241,8 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
               key={coin.id}
               layout
               className={cn(
-                "relative rounded-2xl p-4 border transition-all duration-300 group cursor-pointer flex flex-col justify-between overflow-hidden card-highlight glass-sheen hover:scale-[1.02] hover:z-20 shadow-lg",
-                color.bg,
-                color.border,
-                color.glow,               color.glow,
+                "relative rounded-2xl p-4 backdrop-blur-xl transition-all duration-300 group cursor-pointer flex flex-col justify-between overflow-hidden glass-sheen hover:scale-[1.02] hover:z-20",
+                color.tile,
                 isTopTier && "col-span-2 sm:col-span-2 min-h-[165px]",
                 isSecondTier && "col-span-2 sm:col-span-2 min-h-[165px]",
                 !isTopTier && !isSecondTier && "min-h-[145px]"
@@ -272,17 +254,17 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
 
               {/* Tile Header */}
               <div className="flex items-start justify-between gap-2 relative z-0">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <img
                     src={coin.image}
                     alt={coin.name}
                     className={cn(
-                      "rounded-full ring-2 ring-border/80 object-cover flex-shrink-0 group-hover:scale-110 transition-transform",
+                      "rounded-full ring-2 ring-white/80 object-cover flex-shrink-0 shadow-sm group-hover:scale-110 transition-transform",
                       isTopTier ? "h-11 w-11" : isSecondTier ? "h-8 w-8" : "h-7 w-7"
                     )}
                   />
-                  <div>
-                    <div className="font-extrabold text-sm text-text-primary tracking-tight leading-tight group-hover:text-accent transition-colors">
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-sm text-text-primary tracking-tight leading-tight group-hover:text-accent transition-colors truncate">
                       {coin.name}
                     </div>
                     <div className="text-[10px] font-mono text-text-tertiary uppercase mt-0.5">
@@ -291,7 +273,7 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
                   </div>
                 </div>
 
-                <Badge variant="outline" className="font-mono text-[9px] px-1.5 py-0 border-border/80">
+                <Badge variant="outline" className="font-mono text-[9px] px-1.5 py-0 border-border/80 bg-surface-0/70 shrink-0 rounded-full">
                   #{coin.market_cap_rank}
                 </Badge>
               </div>
@@ -307,10 +289,10 @@ export function MarketHeatmap({ coins }: MarketHeatmapProps) {
                   {formatPrice(coin.current_price)}
                 </div>
 
-                <div className="flex items-center justify-between mt-1.5">
+                <div className="flex items-center justify-between mt-1.5 gap-1">
                   <span
                     className={cn(
-                      "text-xs font-extrabold tabular px-2 py-0.5 rounded-lg inline-flex items-center gap-0.5",
+                      "text-xs font-extrabold tabular px-2 py-0.5 rounded-full inline-flex items-center gap-0.5",
                       color.badge
                     )}
                   >

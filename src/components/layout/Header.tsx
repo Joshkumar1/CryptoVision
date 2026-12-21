@@ -111,16 +111,16 @@ function NotificationDropdown() {
       <button
         onClick={() => setOpen(!open)}
         className={cn(
-          "relative p-2 rounded-xl border transition-all",
+          "relative flex items-center justify-center h-8 w-8 rounded-full transition-all cursor-pointer",
           open || alerts.length > 0
-            ? "bg-[#1c1f2e] border-[#262b3d] text-white shadow-sm"
-            : "border-transparent text-[#8f9cae] hover:text-white hover:bg-white/[0.04]"
+            ? "dg-pill-active"
+            : "dg-pill"
         )}
         title="Alert Notifications"
       >
-        <Bell className="h-4 w-4" />
+        <Bell className="h-3.5 w-3.5" />
         {alerts.length > 0 && (
-          <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-[#2f80ed] text-white text-[9px] font-black flex items-center justify-center shadow-sm">
+          <span className="absolute -top-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-blue-600 text-white dg-keep-white text-[9px] font-black flex items-center justify-center shadow-sm">
             {alerts.length}
           </span>
         )}
@@ -249,7 +249,7 @@ function GlobalSearch() {
   return (
     <div ref={ref} className="relative">
       <div className="relative flex items-center">
-        <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/40" />
+        <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted pointer-events-none" />
         <Input
           placeholder="Search coins, tokens..."
           value={query}
@@ -258,7 +258,7 @@ function GlobalSearch() {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          className="w-32 sm:w-44 md:w-52 pl-8.5 h-8 text-xs bg-white/[0.04] border border-white/10 text-white placeholder:text-white/40 hover:border-white/25 focus:border-white/40 rounded-full transition-colors"
+          className="dg-input w-28 sm:w-36 md:w-44 xl:w-48 pl-8.5 h-8 text-xs rounded-full transition-all"
         />
         {query ? (
           <button
@@ -375,17 +375,17 @@ function UserProfileDropdown() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-xl border border-border/80 bg-surface-1/90 hover:border-gold/50 transition-all shadow-sm group"
+        className="dg-pill flex items-center gap-2 p-1 pl-1 pr-2.5 rounded-full transition-all cursor-pointer"
       >
         <img
           src={user.avatar}
           alt={user.name}
-          className="h-6 w-6 rounded-lg object-cover ring-1 ring-gold/40 flex-shrink-0"
+          className="h-6 w-6 rounded-full object-cover ring-1 ring-border flex-shrink-0"
         />
         <span className="text-xs font-bold text-text-primary hidden xl:inline max-w-[100px] truncate">
           {user.name.split(" ")[0]}
         </span>
-        <Badge variant="gold" className="text-[9px] px-1 py-0 uppercase font-mono hidden md:inline">
+        <Badge variant="gold" className="text-[9px] px-1.5 py-0 uppercase font-mono hidden md:inline rounded-full">
           {user.tier}
         </Badge>
       </button>
@@ -453,18 +453,25 @@ function UserProfileDropdown() {
 }
 
 function ThemeToggleButton() {
-  const { theme, toggleTheme } = useAppStore();
+  const { dashboardTheme, toggleDashboardTheme } = useAppStore();
+  const isLight = dashboardTheme === "light";
   return (
     <button
-      onClick={toggleTheme}
-      className="flex items-center justify-center h-8 w-8 rounded-xl glass-pill hover:border-gold/50 text-text-secondary hover:text-gold transition-all shadow-sm group"
-      title={`Switch to ${theme === "light" ? "Dark Imperial Glass" : "Light Crystal Glass"} mode`}
-      aria-label="Toggle visual theme"
+      onClick={toggleDashboardTheme}
+      className="dg-toggle-dark-pill inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-semibold transition-all cursor-pointer shrink-0"
+      title={`Switch Dashboard to ${isLight ? "Dark Smoked Glass" : "Light Frosted Glass"} mode`}
+      aria-label={isLight ? "Switch dashboard to dark glass mode" : "Switch dashboard to light glass mode"}
     >
-      {theme === "light" ? (
-        <Sun className="h-4 w-4 text-amber-500 group-hover:rotate-45 transition-transform" />
+      {isLight ? (
+        <>
+          <Moon className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Dark</span>
+        </>
       ) : (
-        <Moon className="h-4 w-4 text-accent group-hover:-rotate-12 transition-transform" />
+        <>
+          <Sun className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Light</span>
+        </>
       )}
     </button>
   );
@@ -479,24 +486,23 @@ export function Header() {
   if (location.pathname.startsWith("/asset/")) pageName = "Asset Intelligence";
 
   const regime = data?.regime;
-  const regimeStyle = regime ? regimeStyles[regime.state] ?? regimeStyles.NEUTRAL : null;
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-[#080b12]/75 backdrop-blur-2xl px-4 sm:px-6 gap-3 shadow-[0_4px_30px_rgba(0,0,0,0.4)] transition-colors">
+    <header className="dg-header sticky top-3 sm:top-4 lg:top-5 z-30 flex h-14 items-center justify-between rounded-[22px] px-4 sm:px-5 gap-2.5 transition-colors">
       {/* Left: Page Title & Breadcrumb Brand */}
-      <div className="flex items-center gap-3 shrink-0">
-        <h1 className="text-sm sm:text-base font-bold text-white tracking-tight whitespace-nowrap flex items-center gap-2">
+      <div className="flex items-center gap-3 shrink-0 min-w-0">
+        <h1 className="text-sm sm:text-base font-bold text-text-primary tracking-tight whitespace-nowrap flex items-center gap-2 truncate">
           <span>{pageName}</span>
         </h1>
-        <span className="hidden 2xl:inline-block text-xs text-white/40 font-mono">
+        <span className="hidden 2xl:inline-block text-xs text-text-muted font-mono">
           // Evidence-grounded multi-model alpha
         </span>
       </div>
 
       {/* Right: Actions, Regime & Search */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
         {/* Tri-Persona Mode Indicator Pill */}
-        <div className="hidden lg:flex items-center gap-1 bg-white/[0.05] backdrop-blur-md border border-white/10 p-0.5 rounded-full text-xs shadow-inner">
+        <div className="dg-recessed hidden lg:flex items-center gap-0.5 p-0.5 rounded-full text-xs">
 
           {(["EXPLORE", "RESEARCH", "ANALYST"] as const).map((p) => {
             const isSelected = persona === p;
@@ -505,10 +511,10 @@ export function Header() {
                 key={p}
                 onClick={() => setPersona(p)}
                 className={cn(
-                  "px-3 py-1 rounded-full font-mono text-[10px] uppercase font-semibold transition-all flex items-center gap-1.5",
+                  "px-3 py-1 rounded-full font-mono text-[10px] uppercase font-semibold transition-all flex items-center gap-1.5 cursor-pointer",
                   isSelected
-                    ? "bg-white text-black shadow-sm"
-                    : "text-white/50 hover:text-white hover:bg-white/[0.05]"
+                    ? "dg-pill-active"
+                    : "text-text-tertiary hover:text-text-primary"
                 )}
                 title={
                   p === "EXPLORE"
@@ -531,16 +537,16 @@ export function Header() {
         {regime && (
           <div
             className={cn(
-              "hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-mono font-medium tracking-wide transition-all",
+              "hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-semibold tracking-wide transition-all",
               regime.state === "BULLISH"
-                ? "bg-[#00dc82]/10 text-[#00dc82] border-[#00dc82]/30"
+                ? "dg-badge-pos"
                 : regime.state === "BEARISH"
-                ? "bg-[#ff5b5b]/10 text-[#ff5b5b] border-[#ff5b5b]/30"
-                : "bg-[#f2c94c]/10 text-[#f2c94c] border-[#f2c94c]/30"
+                ? "dg-badge-neg"
+                : "dg-badge-neutral"
             )}
             title={regime.description}
           >
-            <span className={cn("h-1.5 w-1.5 rounded-full animate-pulse", regime.state === "BULLISH" ? "bg-[#00dc82]" : regime.state === "BEARISH" ? "bg-[#ff5b5b]" : "bg-[#f2c94c]")} />
+            <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
             <span>{regime.state.replace("_", " ")}</span>
           </div>
         )}
@@ -548,10 +554,10 @@ export function Header() {
         {/* Link to Institutional Flagship Landing Page */}
         <Link
           to="/"
-          className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 hover:border-white/30 text-white/80 hover:text-white text-xs font-semibold transition-all shadow-sm group"
+          className="dg-pill hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all group"
           title="Return to Editorial Flagship Canvas"
         >
-          <Globe className="h-3.5 w-3.5 text-white/60 group-hover:text-white group-hover:rotate-12 transition-transform" />
+          <Globe className="h-3.5 w-3.5 text-text-tertiary group-hover:text-text-primary group-hover:rotate-12 transition-transform" />
           <span className="hidden xl:inline text-[11px] uppercase tracking-wider font-mono">Flagship</span>
         </Link>
 
